@@ -1,0 +1,33 @@
+Demo photos · Unsplash License, https://unsplash.com/license
+alps.jpg https://images.unsplash.com/photo-1464822759023-fed622ff2c3b
+dune.jpg https://images.unsplash.com/photo-1509316785289-025f5b846b35
+coast.jpg https://images.unsplash.com/photo-1473116763249-2faaef81ccda
+lake.jpg https://images.unsplash.com/photo-1470770841072-f978cf4d019e
+desk.jpg https://images.unsplash.com/photo-1497366754035-f200968a6e72
+arch.jpg https://images.unsplash.com/photo-1487958449943-2429e8be8625
+tokyo.jpg https://images.unsplash.com/photo-1540959733332-eab4deabeeaf
+road.jpg https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05
+forest.jpg https://images.unsplash.com/photo-1441974231531-c6227db76b6e
+ocean.jpg https://images.unsplash.com/photo-1518837695005-2083093ee35b
+flower.jpg https://images.unsplash.com/photo-1490750967868-88aa4486c946
+japan.jpg https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e
+succulent.jpg https://images.unsplash.com/photo-1459411552884-841db9b3cc2a
+coffee.jpg https://images.unsplash.com/photo-1442512595331-e89e73853f31
+bridge.jpg https://images.unsplash.com/photo-1501594907352-04cda38ebc29
+winter.jpg https://images.unsplash.com/photo-1519681393784-d120267933ba
+
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
