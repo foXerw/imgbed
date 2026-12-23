@@ -94,12 +94,29 @@ func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ext := extForFormat(format)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c, err := s.readCatalog()
+	if err != nil {
+		writeErr(w, 500, "catalog unavailable")
+		return
+	}
 	rel, err := s.st.Save(data, ext)
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, "save failed")
 		return
 	}
 
+	meta := c.Images[rel]
+	if meta.Name == "" && validText(header.Filename, 250) {
+		meta.Name = header.Filename
+	}
+	meta.TrashedAt = ""
+	c.Images[rel] = meta
+	if err := s.writeCatalog(c); err != nil {
+		writeErr(w, 500, "catalog write failed")
+		return
+	}
 	resp := uploadResponse{
 		ID:       rel,
 		URL:      s.st.URL(rel),

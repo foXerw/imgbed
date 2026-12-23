@@ -12,6 +12,7 @@ import (
 
 func (s *server) requireToken(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
 		if !matches(r, s.cfg.Token) {
 			writeErr(w, http.StatusUnauthorized, "unauthorized")
 			return
@@ -30,7 +31,7 @@ func matches(r *http.Request, secret string) bool {
 	return secret != "" && subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Auth-Token")), []byte(secret)) == 1
 }
 
-// Only these two routes accept browser uploads. Never grant CORS on admin operations.
+// Allow browser uploads and write-only reference updates. Never grant CORS on admin operations.
 func (s *server) uploadRoute(router chi.Router, method, route string, next http.HandlerFunc) {
 	handle := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Vary", "Origin")
@@ -53,7 +54,7 @@ func (s *server) uploadRoute(router chi.Router, method, route string, next http.
 			w.WriteHeader(204)
 			return
 		}
-		adminUpload := method == http.MethodPost && (origin == "" || sameOrigin) && matches(r, s.cfg.Token)
+		adminUpload := route == "/api/upload" && method == http.MethodPost && (origin == "" || sameOrigin) && matches(r, s.cfg.Token)
 		if !matches(r, s.cfg.UploadToken) && !adminUpload {
 			writeErr(w, 401, "upload token required")
 			return
@@ -66,5 +67,5 @@ func (s *server) uploadRoute(router chi.Router, method, route string, next http.
 
 func (s *server) handleInfo(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(map[string]any{"baseURL": s.cfg.BaseURL, "allowedTypes": s.cfg.AllowedTypes, "maxSizeMB": s.cfg.MaxSizeMB, "maxDimension": s.cfg.MaxDimension, "convertWebp": s.cfg.ConvertWebp})
+	_ = json.NewEncoder(w).Encode(map[string]any{"references": s.cfg.TrackReferences, "baseURL": s.cfg.BaseURL, "allowedTypes": s.cfg.AllowedTypes, "maxSizeMB": s.cfg.MaxSizeMB, "maxDimension": s.cfg.MaxDimension, "convertWebp": s.cfg.ConvertWebp})
 }

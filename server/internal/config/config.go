@@ -11,28 +11,30 @@ import (
 )
 
 type Config struct {
-	Listen         string   `yaml:"listen"`
-	StorageDir     string   `yaml:"storageDir"`
-	BaseURL        string   `yaml:"baseURL"`
-	Token          string   `yaml:"token"`
-	UploadToken    string   `yaml:"uploadToken"`
-	AllowedOrigins []string `yaml:"allowedOrigins"`
-	MaxDimension   int      `yaml:"maxDimension"`
-	MaxSizeMB      int64    `yaml:"maxSizeMB"`
-	ConvertWebp    bool     `yaml:"convertWebp"`
-	AllowedTypes   []string `yaml:"allowedTypes"`
+	TrackReferences bool     `yaml:"trackReferences"`
+	Listen          string   `yaml:"listen"`
+	StorageDir      string   `yaml:"storageDir"`
+	BaseURL         string   `yaml:"baseURL"`
+	Token           string   `yaml:"token"`
+	UploadToken     string   `yaml:"uploadToken"`
+	AllowedOrigins  []string `yaml:"allowedOrigins"`
+	MaxDimension    int      `yaml:"maxDimension"`
+	MaxSizeMB       int64    `yaml:"maxSizeMB"`
+	ConvertWebp     bool     `yaml:"convertWebp"`
+	AllowedTypes    []string `yaml:"allowedTypes"`
 }
 
 func Default() *Config {
 	return &Config{
-		Listen:       ":8080",
-		StorageDir:   "./storage",
-		BaseURL:      "http://localhost:8080",
-		Token:        "change-me",
-		MaxDimension: 2560,
-		MaxSizeMB:    5,
-		ConvertWebp:  false,
-		AllowedTypes: []string{"jpeg", "png", "gif", "webp"},
+		TrackReferences: true,
+		Listen:          ":8080",
+		StorageDir:      "./storage",
+		BaseURL:         "http://localhost:8080",
+		Token:           "change-me",
+		MaxDimension:    2560,
+		MaxSizeMB:       5,
+		ConvertWebp:     false,
+		AllowedTypes:    []string{"jpeg", "png", "gif", "webp"},
 	}
 }
 

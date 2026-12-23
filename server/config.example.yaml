@@ -8,3 +8,4 @@ maxDimension: 2560
 maxSizeMB: 5
 convertWebp: false
 allowedTypes: ["jpeg", "png", "gif", "webp"]
+trackReferences: true  # 允许上传令牌仅写入 OnePost 图片引用

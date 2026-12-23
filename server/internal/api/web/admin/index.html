@@ -1,42 +1,153 @@
 <!doctype html>
-<html lang="zh">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>图床管理</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-    .card { border: 1px solid #ddd; border-radius: 8px; padding: 8px; }
-    .card img { width: 100%; height: 120px; object-fit: cover; border-radius: 4px; }
-    .card button { margin-top: 6px; }
-  </style>
-</head>
-<body>
-  <h1>图床管理</h1>
-  <input id="token" placeholder="X-Auth-Token" />
-  <button onclick="load()">加载图片</button>
-  <div class="grid" id="grid"></div>
-  <script>
-    async function api(path, method = 'GET') {
-      const res = await fetch(path, { method, headers: { 'X-Auth-Token': document.getElementById('token').value } });
-      return res.json();
-    }
-    async function load() {
-      const data = await api('/api/images');
-      const grid = document.getElementById('grid');
-      grid.innerHTML = '';
-      for (const img of (data.images || [])) {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `<img src="/${img.id}" /><button data-id="${img.id}">删除</button>`;
-        card.querySelector('button').onclick = async (e) => {
-          await api('/api/images/' + encodeURIComponent(img.id), 'DELETE');
-          load();
-        };
-        grid.appendChild(card);
-      }
-    }
-  </script>
-</body>
+<html lang="zh-CN" data-mode="pages">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' blob: data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"
+    />
+    <title>ImgBed · 图床管理</title>
+    <link rel="icon" href="./logo.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div id="gate" hidden>
+      <div class="gate-art">
+        <img src="./samples/lake.jpg" alt="" />
+        <div>
+          <span>IMGBED &nbsp; / &nbsp; SELF-HOSTED</span>
+          <h2>把每张图片，<br />放在自己的空间里。</h2>
+        </div>
+      </div>
+      <form id="login">
+        <div class="brand"><img src="./logo.svg" alt="" />ImgBed</div>
+        <h1>登录图床管理后台</h1>
+        <p>使用这台服务器的管理令牌，查看图片和文章引用。</p>
+        <label
+          >管理令牌<input
+            type="password"
+            autocomplete="current-password"
+            required
+            id="adminToken"
+            placeholder="输入配置文件中的 token"
+        /></label>
+        <button class="primary" id="enter">进入工作空间</button>
+        <small>凭据仅用于当前页面。上传专用令牌没有管理权限。</small>
+        <div id="loginError" role="alert" class="error"></div>
+      </form>
+    </div>
+    <div id="shell" hidden>
+      <div id="shade" hidden></div>
+      <aside id="sidebar">
+        <div class="brand">
+          <img src="./logo.svg" alt="" />ImgBed<button
+            class="icon mobile"
+            id="closeNav"
+            data-i="x"
+            aria-label="关闭导航"
+          ></button>
+        </div>
+        <button id="workspace" class="workspace"></button>
+        <nav id="nav" aria-label="图库导航"></nav>
+        <div class="side-bottom">
+          <button id="settings" class="nav-item" data-i="settings">存储与设置</button>
+          <button id="storage" class="storage"></button>
+        </div>
+      </aside>
+      <div class="page">
+        <header>
+          <button id="menu" class="icon mobile" data-i="menu" aria-label="打开导航"></button>
+          <div class="crumb">
+            <span data-i="layers">工作空间</span><i data-i="chevron-right"></i
+            ><strong id="where">媒体库</strong>
+          </div>
+          <div class="tools">
+            <label class="search" data-i="search"
+              ><input
+                id="search"
+                type="search"
+                placeholder="搜索图片、标签或文章"
+                autocomplete="off"
+                aria-label="搜索"
+              /><kbd>/</kbd></label
+            >
+            <button
+              id="reload"
+              class="icon"
+              data-i="refresh-cw"
+              title="刷新图库"
+              aria-label="刷新图库"
+            ></button>
+            <a
+              class="icon"
+              href="https://github.com/foXerw/imgbed"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i="github"
+              title="项目源码"
+              aria-label="GitHub 源码"
+            ></a>
+            <span class="divider"></span>
+            <button id="connect" class="secondary"></button>
+          </div>
+        </header>
+        <main>
+          <div class="headline">
+            <div>
+              <h1 id="title">全部图片</h1>
+              <p id="subtitle"></p>
+            </div>
+            <div class="actions">
+              <button class="secondary" id="albumAction" data-i="folder-plus">新建相册</button
+              ><button id="upload" class="primary" data-i="cloud-upload">上传图片</button>
+            </div>
+          </div>
+          <div class="filterbar" id="filterbar">
+            <div class="switch" id="types"></div>
+            <div class="filters">
+              <button
+                id="chooseAll"
+                class="icon"
+                title="全选当前页"
+                aria-label="全选当前页"
+                data-i="square"
+              ></button>
+              <label class="select" data-i="arrow-up-down"
+                ><select id="sort" aria-label="排序">
+                  <option value="time">最新上传</option>
+                  <option value="old">最早上传</option>
+                  <option value="name">按名称</option>
+                  <option value="size">文件大小</option>
+                  <option value="refs">引用数量</option>
+                </select></label
+              >
+              <button id="filter" class="secondary" data-i="sliders-horizontal">筛选</button>
+              <div class="switch views">
+                <button class="icon" id="grid" data-i="layout-grid" aria-label="网格显示"></button
+                ><button class="icon" id="list" data-i="list" aria-label="列表显示"></button>
+              </div>
+            </div>
+          </div>
+          <div id="activeFilters"></div>
+          <div id="content"></div>
+          <div id="pagination"></div>
+          <div id="selection" hidden></div>
+        </main>
+      </div>
+    </div>
+    <dialog id="modal">
+      <div class="dialog-top">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" class="icon" data-i="x" aria-label="关闭"></button>
+      </div>
+      <div id="dialogContent"></div>
+      <div id="dialogError" class="error" role="alert"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="drag" hidden data-i="cloud-upload">松开以上传图片</div>
+    <noscript>请启用 JavaScript 使用 ImgBed。</noscript>
+  </body>
 </html>

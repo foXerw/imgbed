@@ -79,16 +79,31 @@ func (s *Store) Delete(rel string) error {
 	if !fs.ValidPath(rel) || !filepath.IsLocal(rel) || strings.Contains(rel, "\\") {
 		return fs.ErrInvalid
 	}
-	return os.Remove(filepath.Join(s.root, rel))
+	root, err := os.OpenRoot(s.root)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return root.Remove(rel)
 }
 
+func IsImage(name string) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg":
+		return true
+	}
+	return false
+}
 func (s *Store) List() ([]Image, error) {
 	var imgs []Image
 	err := filepath.WalkDir(s.root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() || strings.HasPrefix(d.Name(), ".") || !d.Type().IsRegular() {
+		if d.IsDir() && path != s.root && strings.HasPrefix(d.Name(), ".") {
+			return filepath.SkipDir
+		}
+		if d.IsDir() || strings.HasPrefix(d.Name(), ".") || !d.Type().IsRegular() || !IsImage(d.Name()) {
 			return nil
 		}
 		info, err := d.Info()

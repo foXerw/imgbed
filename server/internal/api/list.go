@@ -25,12 +25,26 @@ func (s *server) handleList(w http.ResponseWriter, r *http.Request) {
 		pageSize = 50
 	}
 
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c, e := s.readCatalog()
+	if e != nil {
+		writeErr(w, 500, "catalog unavailable")
+		return
+	}
 	imgs, err := s.st.List()
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, "list failed")
 		return
 	}
 
+	visible := imgs[:0]
+	for _, img := range imgs {
+		if c.Images[img.ID].TrashedAt == "" {
+			visible = append(visible, img)
+		}
+	}
+	imgs = visible
 	total := len(imgs)
 	pageSize = min(pageSize, 200)
 	start := total

@@ -280,10 +280,10 @@ func TestStaticServing(t *testing.T) {
 	}
 }
 
-func TestAdminRequiresToken(t *testing.T) {
+func TestLibraryRequiresToken(t *testing.T) {
 	ts, _, _ := newTestServer(t)
 	defer ts.Close()
-	if resp, err := http.Get(ts.URL + "/admin"); err == nil {
+	if resp, err := http.Get(ts.URL + "/api/admin/library"); err == nil {
 		if resp.StatusCode != http.StatusUnauthorized {
 			t.Fatalf("status = %d, want 401", resp.StatusCode)
 		}
