@@ -17,8 +17,8 @@ func TestDefault(t *testing.T) {
 	if c.MaxSizeMB != 5 {
 		t.Fatalf("MaxSizeMB = %d, want 5", c.MaxSizeMB)
 	}
-	if len(c.AllowedTypes) != 5 {
-		t.Fatalf("AllowedTypes len = %d, want 5", len(c.AllowedTypes))
+	if len(c.AllowedTypes) != 4 {
+		t.Fatalf("AllowedTypes len = %d, want 4", len(c.AllowedTypes))
 	}
 }
 
@@ -61,7 +61,34 @@ func TestValidateRejectsEmptyToken(t *testing.T) {
 
 func TestValidateAcceptsToken(t *testing.T) {
 	c := Default()
+	c.Token = "admin-key"
 	if err := c.Validate(); err != nil {
 		t.Fatalf("unexpected error for non-empty token: %v", err)
+	}
+}
+
+func TestBrowserConfig(t *testing.T) {
+	c := Default()
+	if c.Validate() == nil {
+		t.Fatal("placeholder accepted")
+	}
+	c.Token = "admin"
+	c.AllowedOrigins = []string{"https://editor.example.org"}
+	if c.Validate() == nil {
+		t.Fatal("missing upload token")
+	}
+	c.UploadToken = c.Token
+	if c.Validate() == nil {
+		t.Fatal("shared tokens")
+	}
+	c.UploadToken = "writer"
+	if err := c.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"null", "*", "https://*.example.org", "http://example.org", "https://example.org/blog", "https://user@example.org"} {
+		c.AllowedOrigins = []string{bad}
+		if c.Validate() == nil {
+			t.Errorf("accepted %s", bad)
+		}
 	}
 }

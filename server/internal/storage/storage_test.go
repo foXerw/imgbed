@@ -14,8 +14,8 @@ func TestSaveAndURL(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(rel, "20") || !strings.HasSuffix(rel, ".png") {
-		t.Fatalf("rel = %q, want date-based .png path", rel)
+	if !strings.HasPrefix(rel, "objects/") || !strings.HasSuffix(rel, ".png") {
+		t.Fatalf("rel = %q, want content-addressed .png path", rel)
 	}
 	// 文件确实落盘
 	if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel))); err != nil {
@@ -70,5 +70,46 @@ func TestListEmptyDir(t *testing.T) {
 	}
 	if len(imgs) != 0 {
 		t.Fatalf("len = %d, want 0", len(imgs))
+	}
+}
+
+func TestConcurrentDedupAndLegacy(t *testing.T) {
+	dir := t.TempDir()
+	s := New(dir, "https://img.example.org/")
+	legacy := "2026/01/01/a.jpg"
+	if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, legacy)), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, legacy), []byte("legacy"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	ids := make(chan string, 16)
+	for range 16 {
+		go func() {
+			rel, err := s.Save([]byte("identical"), "png")
+			if err != nil {
+				t.Error(err)
+			}
+			ids <- rel
+		}()
+	}
+	first := <-ids
+	for range 15 {
+		if <-ids != first {
+			t.Error("multiple keys")
+		}
+	}
+	list, err := s.List()
+	if err != nil || len(list) != 2 {
+		t.Fatalf("list %v %v", list, err)
+	}
+	if err := s.Delete(legacy); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, first), []byte("foreign"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Save([]byte("identical"), "png"); err == nil {
+		t.Fatal("overwrote unrelated data")
 	}
 }

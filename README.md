@@ -20,6 +20,10 @@ go run ./cmd/imgserver -config config.yaml
 
 详细接口与交叉编译见 [`server/README.md`](server/README.md)。
 
+## 在网页里使用
+
+[OnePost](https://foxerw.github.io/onepost/) 支持粘贴截图、拖入图片，确认后将链接写入 Markdown。按[接入说明](server/README.md#接入-onepost-或其他浏览器编辑器)配置上传专用令牌与允许来源。相同图片复用地址，旧链接继续有效。图片公开可读。
+
 ## 客户端
 
 Windows 桌面客户端（Tauri v2）：剪贴板一键上传（托盘 + 全局热键 + 桌面通知）、拖拽上传、上传历史（SQLite）、远程图片浏览/删除。详见 [`client/README.md`](client/README.md)。
@@ -34,8 +38,8 @@ Windows 桌面客户端（Tauri v2）：剪贴板一键上传（托盘 + 全局�
 
 ## 服务端安全
 
-- 上传/列表/删除/管理界面均要求 `X-Auth-Token` 头匹配配置 token。
-- 启动时校验：`token` 为空会拒绝启动；使用占位 token `change-me` 会告警。
+- 网页仅需上传专用 `uploadToken`。列表、删除和管理界面仍要求管理 `token`。
+- 启动时校验：`token` 为空或使用占位值 `change-me` 会拒绝启动。
 - 上传体积与像素总数均有上限，防解压炸弹与临时磁盘耗尽。
 - 静态目录不输出目录列表，避免图片 ID 被枚举。
 

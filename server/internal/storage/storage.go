@@ -1,7 +1,8 @@
 package storage
 
 import (
-	"crypto/rand"
+	"bytes"
+	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"io/fs"
@@ -28,29 +29,46 @@ func New(root, baseURL string) *Store {
 	return &Store{root: root, baseURL: strings.TrimRight(baseURL, "/")}
 }
 
-func randomName(n int) (string, error) {
-	b := make([]byte, n)
-	if _, err := rand.Read(b); err != nil {
+// Save 使用最终文件内容去重。临时文件写完后原子创建链接，避免并发覆盖和半张图片。
+func (s *Store) Save(data []byte, ext string) (string, error) {
+	if ext == "" || strings.ContainsAny(ext, "./\\:") {
+		return "", fs.ErrInvalid
+	}
+	hash := sha256.Sum256(data)
+	name := hex.EncodeToString(hash[:])
+	rel := "objects/" + name[:2] + "/" + name + "." + ext
+	dest := filepath.Join(s.root, filepath.FromSlash(rel))
+	dir := filepath.Dir(dest)
+	if err := os.MkdirAll(dir, 0755); err != nil {
 		return "", err
 	}
-	return hex.EncodeToString(b), nil
-}
-
-// Save 将数据写入日期目录，返回相对路径（斜杠分隔）。
-func (s *Store) Save(data []byte, ext string) (string, error) {
-	name, err := randomName(4) // 4 字节 → 8 位 hex
+	tmp, err := os.CreateTemp(dir, ".upload-*")
 	if err != nil {
 		return "", err
 	}
-	rel := filepath.Join(time.Now().Format("2006/01/02"), name+"."+ext)
-	abs := filepath.Join(s.root, rel)
-	if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
+	defer os.Remove(tmp.Name())
+	_, err = tmp.Write(data)
+	if err == nil {
+		err = tmp.Chmod(0644)
+	}
+	if closeErr := tmp.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
 		return "", err
 	}
-	if err := os.WriteFile(abs, data, 0o644); err != nil {
+	if err = os.Link(tmp.Name(), dest); errors.Is(err, fs.ErrExist) {
+		old, readErr := os.ReadFile(dest)
+		if readErr != nil {
+			return "", readErr
+		}
+		if !bytes.Equal(old, data) {
+			return "", errors.New("existing image content mismatch")
+		}
+	} else if err != nil {
 		return "", err
 	}
-	return filepath.ToSlash(rel), nil
+	return rel, nil
 }
 
 func (s *Store) URL(rel string) string {
@@ -58,6 +76,9 @@ func (s *Store) URL(rel string) string {
 }
 
 func (s *Store) Delete(rel string) error {
+	if !fs.ValidPath(rel) || !filepath.IsLocal(rel) || strings.Contains(rel, "\\") {
+		return fs.ErrInvalid
+	}
 	return os.Remove(filepath.Join(s.root, rel))
 }
 
@@ -67,7 +88,7 @@ func (s *Store) List() ([]Image, error) {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() {
+		if d.IsDir() || strings.HasPrefix(d.Name(), ".") || !d.Type().IsRegular() {
 			return nil
 		}
 		info, err := d.Info()

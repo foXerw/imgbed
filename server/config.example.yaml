@@ -1,8 +1,10 @@
 listen: ":8080"
 storageDir: "./storage"
 baseURL: "https://img.example.com"
-token: "change-me"
+token: "change-me"    # 管理密钥，必须替换
+uploadToken: ""       # 用另一个随机密钥开放网页上传
+allowedOrigins: []    # 使用 OnePost 在线版时填 ["https://foxerw.github.io"]
 maxDimension: 2560
 maxSizeMB: 5
 convertWebp: false
-allowedTypes: ["jpeg", "png", "gif", "webp", "svg"]
+allowedTypes: ["jpeg", "png", "gif", "webp"]

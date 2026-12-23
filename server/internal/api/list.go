@@ -32,14 +32,12 @@ func (s *server) handleList(w http.ResponseWriter, r *http.Request) {
 	}
 
 	total := len(imgs)
-	start := (page - 1) * pageSize
-	if start > total {
-		start = total
+	pageSize = min(pageSize, 200)
+	start := total
+	if page-1 <= total/pageSize {
+		start = (page - 1) * pageSize
 	}
-	end := start + pageSize
-	if end > total {
-		end = total
-	}
+	end := min(total, start+pageSize)
 	pageImgs := imgs[start:end]
 
 	w.Header().Set("Content-Type", "application/json")

@@ -5,3 +5,7 @@
 .idea/
 .vscode/
 *.iml
+
+/server/config.yaml
+/server/storage/
+/server/imgserver

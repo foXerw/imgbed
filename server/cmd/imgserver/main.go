@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"imgserver/internal/api"
 	"imgserver/internal/config"
@@ -30,9 +31,6 @@ func main() {
 	if err := cfg.Validate(); err != nil {
 		log.Fatalf("invalid config: %v", err)
 	}
-	if cfg.Token == "change-me" {
-		log.Printf("WARNING: token is the placeholder 'change-me' — set a real token to protect upload/delete")
-	}
 
 	if err := os.MkdirAll(cfg.StorageDir, 0o755); err != nil {
 		log.Fatalf("mkdir storage: %v", err)
@@ -40,7 +38,8 @@ func main() {
 
 	st := storage.New(cfg.StorageDir, cfg.BaseURL)
 	log.Printf("imgserver listening on %s, storage=%s baseURL=%s", cfg.Listen, cfg.StorageDir, cfg.BaseURL)
-	if err := http.ListenAndServe(cfg.Listen, api.New(cfg, st)); err != nil {
+	srv := &http.Server{Addr: cfg.Listen, Handler: api.New(cfg, st), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 2 * time.Minute, IdleTimeout: time.Minute}
+	if err := srv.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
 }

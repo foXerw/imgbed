@@ -1,8 +1,10 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
+	"image/gif"
 	"io"
 	"net/http"
 
@@ -70,6 +72,14 @@ func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	width, height := 0, 0
+	if format == "gif" {
+		cfg, err := gif.DecodeConfig(bytes.NewReader(data))
+		if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || int64(cfg.Width)*int64(cfg.Height) > 50_000_000 {
+			writeErr(w, 400, "invalid GIF dimensions")
+			return
+		}
+		width, height = cfg.Width, cfg.Height
+	}
 	if format == "jpeg" || format == "png" || format == "webp" {
 		var out []byte
 		out, width, height, err = imaging.Process(data, format, s.cfg.MaxDimension, s.cfg.ConvertWebp)
