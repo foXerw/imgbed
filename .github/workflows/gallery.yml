@@ -1,0 +1,80 @@
+name: ImgBed
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Test the embedded server
+        working-directory: server
+        run: |
+          go test -race ./...
+          go vet ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the static entry point
+        working-directory: server/internal/api/web/admin
+        run: |
+          node --check app.js
+          node --check providers.js
+          node --check icons.js
+          grep -F 'data-mode="pages"' index.html
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.event.repository.has_pages && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    concurrency:
+      group: imgbed-gallery
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /server/internal/api/web/admin/
+            /LICENSE
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+      - name: Publish only the static gallery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd published
+          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then exit 0; fi
+          src=../server/internal/api/web/admin
+          cp "$src"/{index.html,app.js,icons.js,providers.js,logo.svg,style.css,CREDITS.txt} ../LICENSE .
+          mkdir -p samples
+          cp "$src"/samples/*.jpg samples/
+          touch .nojekyll
+          git add -- .nojekyll index.html app.js icons.js providers.js logo.svg style.css CREDITS.txt LICENSE samples
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish ImgBed from ${GITHUB_SHA:0:12}"
+          git push origin HEAD:refs/heads/gh-pages
+          sleep 8
+          builds="repos/$GITHUB_REPOSITORY/pages/builds"
+          if [ "$(gh api "$builds/latest" --jq .commit)" != "$(git rev-parse HEAD)" ]; then
+            gh api --method POST "$builds"
+          fi
