@@ -22,6 +22,8 @@ const userErrors = {
   413: '文件超过服务限制。',
   415: '图片格式不受支持。',
   422: '写入冲突或分支受保护，请刷新并检查权限。',
+  429: '请求过于频繁或上传繁忙，请稍后再试。',
+  507: '图库或引用索引已满，请联系管理员。',
 }
 async function send(url, method, headers, body) {
   const req = {
