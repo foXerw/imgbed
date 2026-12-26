@@ -51,12 +51,12 @@ async function send(url, method, headers, body, shared) {
     )
   }
   if (shared && [401, 403].includes(res.status))
-    throw Error('请到共享账号中心重新登录或检查 ImgBed 仓库授权。')
+    throw Error('请到共享账号中心重新登录或检查 PicMoor 仓库授权。')
   if (!res.ok) throw Error(userErrors[res.status] || '请求失败 · HTTP ' + res.status)
   return res.status === 204 ? null : res.json()
 }
 export function selfHosted(token) {
-  ensure(token && !/^(github_pat_|gh[pousr]_)/.test(token), '请使用 imgbed 管理令牌。')
+  ensure(token && !/^(github_pat_|gh[pousr]_)/.test(token), '请使用 PicMoor 管理令牌。')
   ensure(
     location.protocol === 'https:' ||
       ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname),
@@ -278,7 +278,7 @@ export function github({ repo, token, dir, cdn }) {
     })
     ensure(validSHA(updated.sha), '目录提交失败。')
     const next = await api(root + 'git/commits', {
-      message: 'Update ImgBed library',
+      message: 'Update PicMoor library',
       tree: updated.sha,
       parents: [head],
     })
