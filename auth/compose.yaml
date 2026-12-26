@@ -9,6 +9,7 @@ services:
     security_opt: [no-new-privileges:true]
     restart: unless-stopped
     volumes:
+      - ./core.mjs:/service/core.mjs:ro
       - ./server.mjs:/service/server.mjs:ro
       - ./private/github:/run/secrets/github_secret:ro
     environment:

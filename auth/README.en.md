@@ -1,5 +1,7 @@
 # Shared GitHub App sign-in
 
+**No server or domain?** [Deploy shared sign-in on Cloudflare Workers and Pages](cloudflare/README.en.md) using free-tier hostnames and separate origins for the three clients.
+
 [简体中文](README.md) · [GitHub user authorization](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app)
 
 Run one account center for LifeFolio, OnePost and the GitHub-backed ImgBed gallery. Sign in once per browser profile and device, then choose repositories per app. The UI uses Simplified Chinese.

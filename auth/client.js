@@ -1,6 +1,8 @@
 // Loaded only in a suite build. The trusted broker URL is fixed at packaging time.
 ;(() => {
   const auth = '__ORIGIN__'
+  const sites = '__SITES__'
+  const links = new Map()
   const connections = new WeakSet(),
     selected = new WeakMap()
   const create = (tag, text) => {
@@ -11,7 +13,7 @@
   const send = (channel, version, payload, signal) =>
     fetch(auth + (payload ? '/api' : '/session'), {
       method: 'POST',
-      credentials: 'include',
+      credentials: sites ? 'omit' : 'include',
       cache: 'no-store',
       redirect: 'error',
       referrerPolicy: 'no-referrer',
@@ -19,6 +21,7 @@
       headers: {
         'Content-Type': 'application/json',
         'X-Suite-Channel': channel,
+        ...(sites ? { 'X-Suite-Link': links.get(channel) || '' } : {}),
         ...(version ? { 'X-Suite-Session': version } : {}),
       },
       body: JSON.stringify(payload || {}),
@@ -42,7 +45,38 @@
     link.href = auth + '/'
     link.target = '_blank'
     link.rel = 'noopener noreferrer'
-    actions.append(link, toggle, refresh)
+    const bridge = create('button', '连接共享账号')
+    bridge.type = 'button'
+    let popup
+    bridge.onclick = () => {
+      popup = window.open(
+        auth + '/connect?channel=' + channel,
+        '_blank',
+        'popup,width=620,height=660',
+      )
+      status.textContent = popup ? '正在连接账号中心…' : '请允许打开账号中心弹窗，然后重试。'
+    }
+    const receive = async (e) => {
+      if (
+        !popup ||
+        e.source !== popup ||
+        e.origin !== auth ||
+        e.data?.type !== 'suite-connect' ||
+        e.data.channel !== channel
+      )
+        return
+      popup = null
+      if (!/^[a-zA-Z0-9_-]{43}\.[a-zA-Z0-9_-]{43}$/.test(e.data.link)) {
+        status.textContent = '请先在账号中心登录并授权仓库，再点「连接共享账号」。'
+        return
+      }
+      links.set(channel, e.data.link)
+      await check()
+    }
+    if (sites) {
+      window.addEventListener('message', receive)
+      actions.append(link, bridge, toggle)
+    } else actions.append(link, toggle, refresh)
     container.append(status, actions)
     const head = form.querySelector('.cross')
     if (head) head.after(container)
@@ -103,7 +137,10 @@
       const call = ++sequence
       let result
       try {
-        const r = await send(channel, null, null, AbortSignal.timeout(8000))
+        const r =
+          sites && !links.has(channel)
+            ? { status: 401 }
+            : await send(channel, null, null, AbortSignal.timeout(8000))
         if (r.ok) result = await r.json()
         else if (r.status !== 401) throw Error()
       } catch {
@@ -113,8 +150,15 @@
       if (call !== sequence || disposed) return
       if (current?.version !== result?.version && selected.has(form)) apply(null)
       current = result
+      if (sites) {
+        bridge.hidden = !!current?.repos.length
+        if (!current) links.delete(channel)
+      }
       toggle.hidden = !current?.repos.length
-      if (!current) status.textContent = '可在 GitHub 登录后返回此页，或直接填写令牌。'
+      if (!current)
+        status.textContent = sites
+          ? '首次使用请先登录并授权仓库。已登录可直接连接，或填写令牌。'
+          : '可在 GitHub 登录后返回此页，或直接填写令牌。'
       else if (!current.repos.length)
         status.textContent = '@' + current.login + ' · 请先在账号中心为此应用选择仓库。'
       else describe()
@@ -123,6 +167,7 @@
     container.dispose = () => {
       disposed = true
       window.removeEventListener('focus', check)
+      window.removeEventListener('message', receive)
       if (selected.has(form)) apply(null)
     }
     window.addEventListener('focus', check)
@@ -132,8 +177,8 @@
     value: Object.freeze({
       mount,
       auth,
-      images: auth.replace('https://auth.', 'https://images.'),
-      onepost: auth.replace('https://auth.', 'https://post.'),
+      images: sites?.images || auth.replace('https://auth.', 'https://images.'),
+      onepost: sites?.post || auth.replace('https://auth.', 'https://post.'),
       selected: (form) => selected.get(form),
       valid: (c) => connections.has(c),
     }),

@@ -112,6 +112,10 @@ export async function fixture() {
     session,
     grant,
     events,
+    request,
+    setChallenge: (value) => {
+      challenge = value
+    },
     repos,
     expire: () => (time += 28800001),
     exchanges: () => exchanges,

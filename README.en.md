@@ -1,5 +1,7 @@
 # ImgBed
 
+**No server or domain?** [Deploy shared sign-in on Cloudflare Workers and Pages](auth/cloudflare/README.en.md) using free-tier hostnames and separate origins for the three clients.
+
 [简体中文](README.md) · [Try the gallery](https://foxerw.github.io/imgbed/) · [OnePost](https://foxerw.github.io/onepost/)
 
 Manage public blog images on desktop or mobile. Search albums, tags and articles, copy Markdown links, review usage and recover files from trash. The demo lives in the current tab. The interface currently uses Simplified Chinese.

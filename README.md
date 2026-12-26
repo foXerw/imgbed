@@ -1,5 +1,7 @@
 # ImgBed
 
+**没有服务器或域名？** [用 Cloudflare Workers 和 Pages 免费额度部署共享登录](auth/cloudflare/README.md)。三个应用各有独立的 HTTPS 地址，支持同一浏览器一次登录。
+
 [English](README.en.md) · [认证原理](docs/AUTHENTICATION.md) · [安全说明](SECURITY.md) · [部署、HTTPS 与恢复](docs/DEPLOYMENT.md) · [API 文档](docs/API.md)
 
 [打开在线图库](https://foxerw.github.io/imgbed/) · [自托管部署](server/README.md) · [OnePost 编辑器](https://foxerw.github.io/onepost/) · [Windows 客户端](client/README.md)

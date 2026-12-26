@@ -4,12 +4,20 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs'),
   path = require('node:path')
 ;(async () => {
+  const cf = process.argv.includes('--cloudflare')
+    ? await import('./cloudflare/simulator.mjs')
+    : null
+  const sites =
+    cf?.sites ||
+    Object.fromEntries(
+      ['auth', 'life', 'post', 'images'].map((n) => [n, 'https://' + n + '.suite.test']),
+    )
   const { fixture } = await import('./fixture.mjs')
   const { prepare } = await import('./prepare.mjs')
   const output = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'suite-web-'))
   process.on('exit', () => fs.rmSync(output, { recursive: true, force: true }))
-  prepare('suite.test', path.join(__dirname, 'clients'), output)
-  const f = await fixture(),
+  prepare('suite.test', path.join(__dirname, 'clients'), output, cf?.sites)
+  const f = cf ? await cf.simulated() : await fixture(),
     cookie = await f.session()
   // A real local TLS listener keeps browser redirects and Set-Cookie semantics intact.
   const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'suite-'))
@@ -36,7 +44,7 @@ const fs = require('node:fs'),
   )
   const https = require('node:https').createServer(
     { key: fs.readFileSync(key), cert: fs.readFileSync(cert) },
-    (req, res) => {
+    async (req, res) => {
       const app = req.headers.host.split('.')[0]
       if (app !== 'auth') {
         const route = new URL(req.url, 'https://suite.test').pathname
@@ -60,6 +68,32 @@ const fs = require('node:fs'),
         )
         return fs.createReadStream(file).pipe(res)
       }
+      if (cf) {
+        const chunks = []
+        for await (const chunk of req) chunks.push(chunk)
+        const headers = {}
+        for (const k of [
+          'cookie',
+          'content-type',
+          'origin',
+          'x-suite-session',
+          'x-suite-link',
+          'x-suite-channel',
+        ])
+          if (req.headers[k]) headers[k] = req.headers[k]
+        if (req.url === '/api' || req.url === '/session') assert.ok(!headers.cookie)
+        const result = await f.call(req.url, {
+          method: req.method,
+          headers,
+          body: chunks.length ? Buffer.concat(chunks) : undefined,
+        })
+        const output = Object.fromEntries(result.headers)
+        delete output['content-length']
+        delete output['transfer-encoding']
+        if (output['set-cookie']) output['set-cookie'] = result.headers.getSetCookie()
+        res.writeHead(result.status, output)
+        return res.end(await result.text())
+      }
       const upstream = require('node:http').request(
         f.base + req.url,
         { method: req.method, headers: req.headers },
@@ -78,7 +112,10 @@ const fs = require('node:fs'),
     executablePath: process.env.CHROMIUM,
     args: [
       '--no-proxy-server',
-      '--host-resolver-rules=MAP *.suite.test 127.0.0.1:' + https.address().port,
+      '--host-resolver-rules=' +
+        Object.values(sites)
+          .map((s) => 'MAP ' + new URL(s).hostname + ' 127.0.0.1:' + https.address().port)
+          .join(','),
     ],
   })
   const context = await browser.newContext({
@@ -87,16 +124,18 @@ const fs = require('node:fs'),
   })
   const errors = []
   try {
-    await context.addCookies([
-      {
-        name: '__Host-suite',
-        value: cookie.split('=')[1],
-        url: f.origin,
-        secure: true,
-        httpOnly: true,
-        sameSite: 'Lax',
-      },
-    ])
+    await context.addCookies(
+      cookie
+        .split('; ')
+        .map((pair) => ({
+          name: pair.split('=')[0],
+          value: pair.split('=')[1],
+          url: f.origin,
+          secure: true,
+          httpOnly: true,
+          sameSite: 'Lax',
+        })),
+    )
     await context.route('**/*', async (route) => {
       const request = route.request(),
         url = new URL(request.url()),
@@ -104,7 +143,7 @@ const fs = require('node:fs'),
       const app = url.hostname.split('.')[0]
       if (url.origin === f.origin) return route.continue()
       assert.ok(!headers.cookie && !headers.authorization)
-      if (!['life', 'post', 'images'].includes(app) || url.hostname !== app + '.suite.test') {
+      if (!['life', 'post', 'images'].includes(app) || url.origin !== sites[app]) {
         errors.push('unexpected network ' + url.origin)
         return route.abort()
       }
@@ -118,7 +157,7 @@ const fs = require('node:fs'),
         if (m.type() === 'error' && !m.text().includes('Failed to load'))
           console.log(name, m.text().slice(0, 180))
       })
-      await p.goto('https://' + name + '.suite.test/')
+      await p.goto(sites[name] + '/')
       return p
     }
     const auth = await open('auth')
@@ -133,6 +172,7 @@ const fs = require('node:fs'),
     await auth.waitForURL('**/?saved=1')
     if (process.env.SHOTS) await auth.screenshot({ path: path.join(process.env.SHOTS, 'auth.png') })
     const use = async (p) => {
+      if (cf) await p.click('button:text("连接共享账号")')
       await p.click('button:text("使用此账号")')
       assert.match(await p.innerText('[data-suite]'), /@river/)
     }
@@ -179,7 +219,7 @@ const fs = require('node:fs'),
     console.log('PASS LifeFolio Pages channel')
     assert.equal(f.exchanges(), 1)
     await auth.click('button:text("退出全部应用")')
-    await auth.waitForURL('https://auth.suite.test/')
+    await auth.waitForURL(sites.auth + '/')
     assert.equal(
       (await context.cookies(f.origin)).some((c) => c.name === '__Host-suite'),
       false,
@@ -204,7 +244,7 @@ const fs = require('node:fs'),
   } finally {
     await browser.close()
     https.close()
-    f.close()
+    await f.close()
   }
 })().catch((e) => {
   console.error(e)

@@ -1,0 +1,20 @@
+{
+  "name": "imgbed-cloudflare-suite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "login": "wrangler login",
+    "preview": "node deploy.mjs preview",
+    "deploy": "node deploy.mjs publish",
+    "test": "node --test worker.test.mjs",
+    "secret": "wrangler secret put GITHUB_SECRET --config local/wrangler.json"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0"
+  }
+}

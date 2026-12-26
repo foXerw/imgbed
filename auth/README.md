@@ -1,5 +1,7 @@
 # 三个应用共用一个 GitHub 登录
 
+**没有服务器或域名？** [用 Cloudflare Workers 和 Pages 免费额度部署共享登录](cloudflare/README.md)。三个应用各有独立的 HTTPS 地址，支持同一浏览器一次登录。
+
 [English](README.en.md) · [ImgBed](../README.md) · [GitHub 官方授权说明](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app)
 
 在自己的服务器上运行一个账号中心，给 LifeFolio、OnePost 和 ImgBed 分别选择可访问的仓库。同一浏览器资料和设备可以复用登录。手机、电脑各登录一次。本文面向个人部署，界面为中文。

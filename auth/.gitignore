@@ -2,3 +2,9 @@ private/
 .env
 clients/
 public/
+node_modules/
+.wrangler/
+.dev.vars*
+cloudflare/local/
+cloudflare/wrangler.json
+cloudflare/bundle/

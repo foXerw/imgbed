@@ -32,6 +32,12 @@ jobs:
           node --check auth/client.js
           node --check auth/prepare.mjs
           node --test auth/server.test.mjs
+      - name: Exercise the Cloudflare build and SQLite session lifecycle
+        working-directory: auth/cloudflare
+        run: |
+          npm ci
+          npm run preview
+          npm test
       - name: Check the static entry point
         working-directory: server/internal/api/web/admin
         run: |
