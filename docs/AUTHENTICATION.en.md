@@ -2,6 +2,8 @@
 
 [简体中文](AUTHENTICATION.md)
 
+**Optional shared login**　[Deploy the GitHub App service](../auth/README.en.md) to sign in once and grant repositories separately to LifeFolio, OnePost and the GitHub gallery. Static tokens and the Go server’s own keys remain available.
+
 ## GitHub gallery
 
 Create an expiring [fine-grained PAT](https://github.com/settings/personal-access-tokens/new) limited to Contents read/write on your own initialized, writable, public, non-fork image repository. The browser sends an Authorization Bearer header over HTTPS to api.github.com. It checks identity, ownership, visibility, push access, repository ID and default branch. Writes recheck the branch and never force push. Image URLs carry no token.

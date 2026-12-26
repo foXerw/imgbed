@@ -1,0 +1,48 @@
+[data-suite] {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  margin: 8px 0 15px;
+  border: 1px solid #9cacf166;
+  border-radius: 12px;
+  background: #6474ef0d;
+  text-align: left;
+}
+[data-suite] small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+[data-suite] > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+[data-suite] > div a,
+[data-suite] > div button {
+  font: 600 13px/1.5 system-ui;
+  min-height: 32px;
+  border-radius: 7px;
+  cursor: pointer;
+  padding: 6px 10px;
+  margin: 0;
+  text-decoration: none;
+  width: auto;
+  height: auto;
+}
+[data-suite] > div a {
+  background: #4254d9;
+  color: #fff;
+}
+[data-suite] > div button {
+  background: #f2f4ff;
+  color: #32479a;
+  border: 1px solid #ccd5ed;
+}
+[data-suite] > div button[hidden],
+.suite-hidden {
+  display: none !important;
+}

@@ -25,6 +25,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check optional shared login
+        run: |
+          sh -n auth/start.sh
+          sh -n auth/fetch.sh
+          node --check auth/client.js
+          node --check auth/prepare.mjs
+          node --test auth/server.test.mjs
       - name: Check the static entry point
         working-directory: server/internal/api/web/admin
         run: |

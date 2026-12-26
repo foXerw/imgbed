@@ -8,6 +8,8 @@
 
 ![ImgBed 的图库和相册](docs/gallery.png)
 
+**可选的共享登录**　[GitHub App 部署教程](auth/README.md)介绍如何在自己的域名下登录一次，为 LifeFolio、OnePost 和 ImgBed 的 GitHub 图库分别分配仓库。原有静态令牌和 Go 服务的管理密钥继续可用。
+
 ## 选择存储方式
 
 | | GitHub 轻量模式 | 自托管模式 |

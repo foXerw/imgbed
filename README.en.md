@@ -6,6 +6,8 @@ Manage public blog images on desktop or mobile. Search albums, tags and articles
 
 ![Media library](docs/gallery.png)
 
+**Optional shared login**　[Deploy the GitHub App service](auth/README.en.md) to sign in once and grant repositories separately to LifeFolio, OnePost and the GitHub gallery. Static tokens and the Go server’s own keys remain available.
+
 ## Quick start
 
 **GitHub mode** runs in the browser. Choose 连接 GitHub and enter your own initialized public repository, directory and a fine-grained token limited to Contents read/write for that repository. Default links use a pinned Raw commit. Metadata, article references and history are public. The token stays in page memory.

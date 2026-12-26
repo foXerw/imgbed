@@ -2,6 +2,8 @@
 
 [English](AUTHENTICATION.en.md)
 
+**可选的共享登录**　[GitHub App 部署教程](../auth/README.md)介绍如何在自己的域名下登录一次，为 LifeFolio、OnePost 和 ImgBed 的 GitHub 图库分别分配仓库。原有静态令牌和 Go 服务的管理密钥继续可用。
+
 ## GitHub 轻量图库
 
 在 [GitHub](https://github.com/settings/personal-access-tokens/new) 创建有到期时间的细粒度 PAT，只选择本人可写、已初始化、非派生的公开图片仓库，授权 Contents 读写。浏览器通过 HTTPS 向 api.github.com 发送 Authorization Bearer 头，检查用户 ID、仓库所有者、可见性、推送权限、仓库 ID 与默认分支。写入前检查分支并禁止强制推送。令牌不会随图片 URL 发送。
