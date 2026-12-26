@@ -287,7 +287,15 @@ func (s *server) handleReferences(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		update.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+		if _, exists := c.Sources[update.Key]; !exists && len(c.Sources) >= 50000 {
+			writeErr(w, 507, "reference capacity reached")
+			return
+		}
 		c.Sources[update.Key] = update
+	}
+	if raw, e := json.Marshal(c.Sources); e != nil || len(raw) > 16<<20 {
+		writeErr(w, 507, "reference capacity reached")
+		return
 	}
 	if err := s.writeCatalog(c); err != nil {
 		writeErr(w, 500, "catalog write failed")

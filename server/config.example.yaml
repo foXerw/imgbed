@@ -9,3 +9,7 @@ maxSizeMB: 5
 convertWebp: false
 allowedTypes: ["jpeg", "png", "gif", "webp"]
 trackReferences: true  # 允许上传令牌仅写入 OnePost 图片引用
+trustProxy: false # only enable behind an isolated proxy that overwrites X-Real-IP
+authFailuresPerMinute: 10
+writesPerMinute: 60
+quotaMB: 10240 # includes trash, 0 disables the image quota

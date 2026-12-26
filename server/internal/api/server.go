@@ -55,14 +55,18 @@ func (n noListFileSystem) Open(name string) (http.File, error) {
 }
 
 type server struct {
-	mu  sync.Mutex
-	cfg *config.Config
-	st  *storage.Store
+	limits  limits
+	uploads chan struct{}
+	mu      sync.Mutex
+	cfg     *config.Config
+	st      *storage.Store
 }
 
 func New(cfg *config.Config, st *storage.Store) http.Handler {
-	s := &server{cfg: cfg, st: st}
+	s := &server{cfg: cfg, st: st, uploads: make(chan struct{}, 2)}
 	r := chi.NewRouter()
+	r.Use(s.audit)
+	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) { respond(w, map[string]bool{"ok": true}) })
 	s.uploadRoute(r, http.MethodPost, "/api/upload", s.handleUpload)
 	s.uploadRoute(r, http.MethodGet, "/api/upload/info", s.handleInfo)
 	r.Get("/api/images", s.requireToken(s.handleList))

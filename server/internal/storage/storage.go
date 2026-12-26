@@ -31,6 +31,13 @@ func New(root, baseURL string) *Store {
 
 // Save 使用最终文件内容去重。临时文件写完后原子创建链接，避免并发覆盖和半张图片。
 func (s *Store) Save(data []byte, ext string) (string, error) {
+	return s.SaveLimited(data, ext, 0)
+}
+
+var ErrQuota = errors.New("image quota exceeded")
+
+// The API serializes saves and deletes across this check and the final link.
+func (s *Store) SaveLimited(data []byte, ext string, limit int64) (string, error) {
 	if ext == "" || strings.ContainsAny(ext, "./\\:") {
 		return "", fs.ErrInvalid
 	}
@@ -38,6 +45,25 @@ func (s *Store) Save(data []byte, ext string) (string, error) {
 	name := hex.EncodeToString(hash[:])
 	rel := "objects/" + name[:2] + "/" + name + "." + ext
 	dest := filepath.Join(s.root, filepath.FromSlash(rel))
+	if limit > 0 {
+		files, err := s.List()
+		if err != nil {
+			return "", err
+		}
+		for _, f := range files {
+			if f.ID == rel {
+				old, e := os.ReadFile(dest)
+				if e != nil || !bytes.Equal(old, data) {
+					return "", errors.New("existing image mismatch")
+				}
+				return rel, nil
+			}
+			limit -= f.Size
+		}
+		if limit < int64(len(data)) {
+			return "", ErrQuota
+		}
+	}
 	dir := filepath.Dir(dest)
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return "", err

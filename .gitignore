@@ -9,3 +9,7 @@
 /server/config.yaml
 /server/storage/
 /server/imgserver
+
+/runtime/
+/.env
+/backups/

@@ -11,30 +11,36 @@ import (
 )
 
 type Config struct {
-	TrackReferences bool     `yaml:"trackReferences"`
-	Listen          string   `yaml:"listen"`
-	StorageDir      string   `yaml:"storageDir"`
-	BaseURL         string   `yaml:"baseURL"`
-	Token           string   `yaml:"token"`
-	UploadToken     string   `yaml:"uploadToken"`
-	AllowedOrigins  []string `yaml:"allowedOrigins"`
-	MaxDimension    int      `yaml:"maxDimension"`
-	MaxSizeMB       int64    `yaml:"maxSizeMB"`
-	ConvertWebp     bool     `yaml:"convertWebp"`
-	AllowedTypes    []string `yaml:"allowedTypes"`
+	TrustProxy            bool     `yaml:"trustProxy"`
+	AuthFailuresPerMinute int      `yaml:"authFailuresPerMinute"`
+	WritesPerMinute       int      `yaml:"writesPerMinute"`
+	QuotaMB               int64    `yaml:"quotaMB"`
+	TrackReferences       bool     `yaml:"trackReferences"`
+	Listen                string   `yaml:"listen"`
+	StorageDir            string   `yaml:"storageDir"`
+	BaseURL               string   `yaml:"baseURL"`
+	Token                 string   `yaml:"token"`
+	UploadToken           string   `yaml:"uploadToken"`
+	AllowedOrigins        []string `yaml:"allowedOrigins"`
+	MaxDimension          int      `yaml:"maxDimension"`
+	MaxSizeMB             int64    `yaml:"maxSizeMB"`
+	ConvertWebp           bool     `yaml:"convertWebp"`
+	AllowedTypes          []string `yaml:"allowedTypes"`
 }
 
 func Default() *Config {
 	return &Config{
-		TrackReferences: true,
-		Listen:          ":8080",
-		StorageDir:      "./storage",
-		BaseURL:         "http://localhost:8080",
-		Token:           "change-me",
-		MaxDimension:    2560,
-		MaxSizeMB:       5,
-		ConvertWebp:     false,
-		AllowedTypes:    []string{"jpeg", "png", "gif", "webp"},
+		AuthFailuresPerMinute: 10,
+		WritesPerMinute:       60,
+		TrackReferences:       true,
+		Listen:                ":8080",
+		StorageDir:            "./storage",
+		BaseURL:               "http://localhost:8080",
+		Token:                 "change-me",
+		MaxDimension:          2560,
+		MaxSizeMB:             5,
+		ConvertWebp:           false,
+		AllowedTypes:          []string{"jpeg", "png", "gif", "webp"},
 	}
 }
 
@@ -54,6 +60,9 @@ func Load(path string) (*Config, error) {
 // Validate 校验配置，返回错误表示无法安全启动。空 token 会使写接口鉴权失效，
 // 必须拒绝启动。
 func (c *Config) Validate() error {
+	if c.AuthFailuresPerMinute < 1 || c.WritesPerMinute < 1 || c.QuotaMB < 0 || c.QuotaMB > 1<<40 {
+		return errors.New("invalid rate or quota limits")
+	}
 	if c.Token == "" || c.Token == "change-me" || c.Token != strings.TrimSpace(c.Token) {
 		return errors.New("set a real admin token")
 	}

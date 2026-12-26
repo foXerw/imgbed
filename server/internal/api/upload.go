@@ -9,6 +9,7 @@ import (
 	"net/http"
 
 	"imgserver/internal/imaging"
+	"imgserver/internal/storage"
 )
 
 func extForFormat(format string) string {
@@ -31,6 +32,14 @@ type uploadResponse struct {
 }
 
 func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
+	select {
+	case s.uploads <- struct{}{}:
+		defer func() { <-s.uploads }()
+	default:
+		w.Header().Set("Retry-After", "2")
+		writeErr(w, 429, "upload capacity reached")
+		return
+	}
 	// 先用 MaxBytesReader 限制整个请求体，防止未限流的多部分上传写满临时磁盘。
 	const overhead = 1 << 20 // 多部分边界与头部的余量
 	r.Body = http.MaxBytesReader(w, r.Body, s.cfg.MaxSizeMB<<20+overhead)
@@ -101,7 +110,11 @@ func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, "catalog unavailable")
 		return
 	}
-	rel, err := s.st.Save(data, ext)
+	rel, err := s.st.SaveLimited(data, ext, s.cfg.QuotaMB<<20)
+	if errors.Is(err, storage.ErrQuota) {
+		writeErr(w, 507, "image quota exceeded")
+		return
+	}
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, "save failed")
 		return

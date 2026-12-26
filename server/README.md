@@ -1,5 +1,7 @@
 # 图床服务端
 
+[一键部署与自动 HTTPS](../docs/DEPLOYMENT.md) · [API](../docs/API.md) · [English deployment guide](../docs/DEPLOYMENT.en.md) · [English API](../docs/API.en.md)
+
 Go 实现的个人图床服务。上传、静态托管、图片处理、Token 鉴权与内嵌管理界面。
 
 ## 运行

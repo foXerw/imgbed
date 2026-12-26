@@ -32,8 +32,15 @@ jobs:
           node --check providers.js
           node --check icons.js
           grep -F 'data-mode="pages"' index.html
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./tests/compose.sh
   publish:
-    needs: verify
+    needs: [verify, compose]
     if: github.event_name == 'push' && github.event.repository.has_pages && !github.event.repository.fork
     runs-on: ubuntu-latest
     permissions:

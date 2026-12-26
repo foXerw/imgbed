@@ -1,0 +1,48 @@
+services:
+  app:
+    build: ./server
+    restart: unless-stopped
+    user: "${APP_USER:-65532:65532}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777"]
+    volumes:
+      - ./runtime/config.yaml:/config.yaml:ro
+      - ./runtime/storage:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "/imgserver", "-healthcheck"]
+      interval: 15s
+      timeout: 4s
+      retries: 4
+      start_period: 5s
+    logging: &logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOMAIN: "${DOMAIN:?Run ./deploy.sh DOMAIN first}"
+      NO_PROXY: "app,localhost,127.0.0.1"
+      no_proxy: "app,localhost,127.0.0.1"
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    networks: [edge, backend]
+    logging: *logs
+networks:
+  backend:
+    internal: true
+  edge: {}
+volumes:
+  certificates: {}
+  caddy_config: {}

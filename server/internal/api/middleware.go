@@ -13,8 +13,7 @@ import (
 func (s *server) requireToken(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		if !matches(r, s.cfg.Token) {
-			writeErr(w, http.StatusUnauthorized, "unauthorized")
+		if !s.admit(w, r, matches(r, s.cfg.Token)) {
 			return
 		}
 		next(w, r)
@@ -55,8 +54,7 @@ func (s *server) uploadRoute(router chi.Router, method, route string, next http.
 			return
 		}
 		adminUpload := route == "/api/upload" && method == http.MethodPost && (origin == "" || sameOrigin) && matches(r, s.cfg.Token)
-		if !matches(r, s.cfg.UploadToken) && !adminUpload {
-			writeErr(w, 401, "upload token required")
+		if !s.admit(w, r, matches(r, s.cfg.UploadToken) || adminUpload) {
 			return
 		}
 		next(w, r)

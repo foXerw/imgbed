@@ -1,5 +1,7 @@
 # ImgBed
 
+[English](README.en.md) · [认证原理](docs/AUTHENTICATION.md) · [安全说明](SECURITY.md) · [部署、HTTPS 与恢复](docs/DEPLOYMENT.md) · [API 文档](docs/API.md)
+
 [打开在线图库](https://foxerw.github.io/imgbed/) · [自托管部署](server/README.md) · [OnePost 编辑器](https://foxerw.github.io/onepost/) · [Windows 客户端](client/README.md)
 
 用浏览器管理自己的博客图片。搜索文件名、标签或文章，按相册整理，批量复制外链，从图片查到引用它的文章。桌面和手机使用同一套界面。
@@ -29,6 +31,18 @@
 相册和显示名称不会改变文件路径。图片目录下已有文件会自动出现。工作台按已知上传时间统计，缺少日期的历史文件不计入趋势。GitHub 模式使用默认分支，仓库根目录下的 `.imgbed/media.v1.json` 和 `.imgbed/references.v1.json` 分别记录整理信息和文章引用。每个索引最多 6 MiB。目录列表不完整、索引损坏或检测到并发修改时会停止写入。请检查仓库后刷新重试。
 
 ## 自托管模式
+
+### Docker Compose 一键部署
+
+在装有 Docker Compose v2 和 OpenSSL 的 Linux 主机上，将域名解析到服务器并开放 TCP 80、443。在仓库根目录执行下列命令，替换为自己的域名。
+
+```sh
+./deploy.sh img.example.org
+```
+
+Caddy 自动申请并续期 HTTPS 证书。管理入口为 `https://你的域名/admin/`。首次启动自动生成两枚独立令牌，保存在 `runtime/config.yaml`。默认关闭跨域，请先阅读[接入 OnePost、备份与恢复说明](docs/DEPLOYMENT.md)。请勿公开配置文件或备份。
+
+### 原生运行
 
 准备 Go 1.26.3 及 C 编译器。复制示例配置，修改管理令牌和图片域名。Web 后台编译进同一个二进制，启动后访问 `/admin/`。除本机调试外请使用 HTTPS。
 
