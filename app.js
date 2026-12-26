@@ -192,11 +192,13 @@ function connect() {
     ],
     '连接图库',
     async (options) => {
+      options.token = window.SuiteAuth?.selected(f) || options.token
       f.elements.token.value = ''
       await start(github(options))
     },
   )
   for (const name of ['token', 'dir', 'repo']) f.elements[name].required = true
+  window.SuiteAuth?.mount(f, f.elements.token, 'imgbed')
 }
 function logout() {
   provider?.close?.()
@@ -955,7 +957,11 @@ function references() {
       block(
         'split',
         btn('settings', '连接说明', () => go('settings')),
-        link('打开 OnePost', 'https://foxerw.github.io/onepost/', 'btn primary'),
+        link(
+          '打开 OnePost',
+          window.SuiteAuth?.onepost || 'https://foxerw.github.io/onepost/',
+          'btn primary',
+        ),
       ),
     ),
   )
@@ -1012,7 +1018,11 @@ function settings() {
     block(
       'split',
       link('部署与使用说明', 'https://github.com/foXerw/imgbed#readme', 'inline'),
-      link('打开 OnePost', 'https://foxerw.github.io/onepost/', 'btn primary'),
+      link(
+        '打开 OnePost',
+        window.SuiteAuth?.onepost || 'https://foxerw.github.io/onepost/',
+        'btn primary',
+      ),
     ),
   )
   content.append(box, instructions)

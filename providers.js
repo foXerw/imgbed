@@ -25,7 +25,7 @@ const userErrors = {
   429: '请求过于频繁或上传繁忙，请稍后再试。',
   507: '图库或引用索引已满，请联系管理员。',
 }
-async function send(url, method, headers, body) {
+async function send(url, method, headers, body, shared) {
   const req = {
     headers,
     method,
@@ -42,12 +42,16 @@ async function send(url, method, headers, body) {
   }
   let res
   try {
-    res = await fetch(url, req)
+    res = shared
+      ? await shared.request(new URL(url).pathname + new URL(url).search, method, body, req.signal)
+      : await fetch(url, req)
   } catch {
     throw Error(
       method === 'GET' ? '网络连接失败，请检查地址后重试。' : '写入结果未知，请刷新核对。',
     )
   }
+  if (shared && [401, 403].includes(res.status))
+    throw Error('请到共享账号中心重新登录或检查 ImgBed 仓库授权。')
   if (!res.ok) throw Error(userErrors[res.status] || '请求失败 · HTTP ' + res.status)
   return res.status === 204 ? null : res.json()
 }
@@ -116,7 +120,11 @@ export function github({ repo, token, dir, cdn }) {
     /^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_-][a-z0-9_.-]{0,99}$/i.test(repo),
     '请填写 用户名/仓库名。',
   )
-  ensure(/^github_pat_[a-zA-Z0-9_]{20,250}$/.test(token), '请使用 GitHub 细粒度访问令牌。')
+  const shared = globalThis.SuiteAuth?.valid(token) ? token : null
+  ensure(
+    shared || /^github_pat_[a-zA-Z0-9_]{20,250}$/.test(token),
+    '请使用 GitHub 细粒度访问令牌。',
+  )
   ensure(
     dir.length <= 110 && dir.split('/').every((d) => /^[a-zA-Z0-9_-]+$/.test(d)),
     '存储目录仅支持英文、数字、短横线、下划线和路径分隔符。',
@@ -137,8 +145,9 @@ export function github({ repo, token, dir, cdn }) {
     send(
       'https://api.github.com/' + path,
       method || (body ? 'POST' : 'GET'),
-      { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+      shared ? {} : { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
       body,
+      shared,
     )
   const root = 'repos/' + repo + '/'
   let pinned, view
