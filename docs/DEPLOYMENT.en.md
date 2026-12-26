@@ -7,8 +7,8 @@
 Use Linux, Docker Engine, Compose v2 with `up --wait`, Git and OpenSSL. Point the A record at this server. If an AAAA record exists, IPv6 must work too. Allow inbound TCP 80 and 443 plus outbound DNS and HTTPS. Keep 8080 and 2019 private. See below if another proxy already owns these ports.
 
 ```sh
-git clone https://github.com/foXerw/imgbed.git
-cd imgbed
+git clone https://github.com/foXerw/picmoor.git
+cd picmoor
 ./deploy.sh img.example.org
 ```
 
@@ -29,8 +29,8 @@ Expect HTTP 308 and HTTPS `{"ok":true}`. Compose startup does not guarantee issu
 Use localhost instead of a public domain for local testing. Caddy uses a local CA which browsers do not trust by default. Trust its root only for the test request. Keep TLS verification enabled.
 
 ```sh
-docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt /tmp/imgbed-local.crt
-curl --cacert /tmp/imgbed-local.crt https://localhost/healthz
+docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt /tmp/picmoor-local.crt
+curl --cacert /tmp/picmoor-local.crt https://localhost/healthz
 ```
 
 For certificate failures check DNS, CAA, IPv6, NAT forwarding, clock and proxy logs. Try DNS-only mode on a CDN during validation. Recreating volumes can trigger CA rate limits. For 502 check app logs, file permissions and internal DNS. Respect Retry-After on 429. On 507 check disk, trash and reference limits.
@@ -57,12 +57,12 @@ With an existing TLS gateway, run the [native Go service](../server/README.md) o
 Run `./deploy/backup.sh` to stop the app briefly, archive runtime and .env, restart and generate a checksum. Archives contain plaintext credentials. Encrypt offsite copies and retain certificate volumes separately. For scheduled backups use the deploying user's crontab with the actual path below. Monitor free space, retention and restore drills.
 
 ```cron
-15 3 * * * cd /srv/imgbed && ./deploy/backup.sh
+15 3 * * * cd /srv/picmoor && ./deploy/backup.sh
 ```
 
 Create backups in a fresh checkout and copy a trusted archive together with its .sha256 file. The checksum only detects corruption. Restore refuses to overwrite existing data. Check user mapping in .env, permissions, public domain and ports before starting. Never allow two writers to share storage.
 
 ```sh
-./deploy/restore.sh backups/imgbed-20261201T031500Z.tar.gz
+./deploy/restore.sh backups/picmoor-20261201T031500Z.tar.gz
 ./deploy.sh img.example.org
 ```

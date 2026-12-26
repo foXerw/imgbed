@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [GitHub user authorization](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app)
 
-Run one account center for LifeFolio, OnePost and the GitHub-backed ImgBed gallery. Sign in once per browser profile and device, then choose repositories per app. The UI uses Simplified Chinese.
+Run one account center for LifeFolio, OnePost and the GitHub-backed PicMoor gallery. Sign in once per browser profile and device, then choose repositories per app. The UI uses Simplified Chinese.
 
 ![Example repository grants with synthetic data](preview.png)
 
@@ -19,7 +19,7 @@ Use a Linux host with Docker Engine and Compose v2 supporting `up --wait`, outbo
 | `auth.example.org` | Sign in, grant repositories and sign out |
 | `life.example.org` | LifeFolio private archive and separate public portfolio |
 | `post.example.org` | OnePost sync, publishing destinations, images and subscribers |
-| `images.example.org` | ImgBed public GitHub image repository |
+| `images.example.org` | PicMoor public GitHub image repository |
 
 This Compose stack is independent of the Go server in the repository root. If ports 80 and 443 are already in use, choose a separate host. Caddy redirects HTTP to HTTPS, enables HSTS and automatically obtains and renews certificates. Preserve the `tls` volume. Avoid `down -v`. Keep untrusted websites off these hosts.
 
@@ -33,11 +33,11 @@ This Compose stack is independent of the Go server in the repository root. If po
 
 ## 3. Start the stack
 
-For the prebuilt bundle, unzip it and enter the directory containing `start.sh`. The three clients are included. For source deployments, start here. The script uses Git to fetch pinned LifeFolio and OnePost commits and copies the local ImgBed UI.
+For the prebuilt bundle, unzip it and enter the directory containing `start.sh`. The three clients are included. For source deployments, start here. The script uses Git to fetch pinned LifeFolio and OnePost commits and copies the local PicMoor UI.
 
 ```bash
-git clone https://github.com/foXerw/imgbed.git
-cd imgbed/auth
+git clone https://github.com/foXerw/picmoor.git
+cd picmoor/auth
 ```
 
 For either path, run the following in Bash on the server. Enter the secret at the hidden prompt. Substitute your DNS suffix, Client ID and app slug on the last line.
@@ -66,7 +66,7 @@ A response of `{"ok":true}` verifies service availability. Test GitHub separatel
 ## 4. Verify access
 
 1. Open the account center, click **使用 GitHub 登录** and verify the app name on GitHub. If the list is empty, install the app on specific repositories, then click **刷新列表**.
-2. Grant each app only what it needs and click **保存授权**. For a shared public image repo, select both OnePost and ImgBed. Keep private LifeFolio archives out of publishing tools.
+2. Grant each app only what it needs and click **保存授权**. For a shared public image repo, select both OnePost and PicMoor. Keep private LifeFolio archives out of publishing tools.
 3. Open each app using the navigation links. In its GitHub connection panel, click **使用此账号**. Use **刷新** to recheck an open panel. Enter the repository and local encryption passphrase as needed. Enable Pages manually in the public portfolio repository under **Settings → Pages** using the default branch root.
 4. Sync a dummy entry and verify the archive is encrypted. Upload a sample picture and publish a sample article to test repos. Verify unselected repositories are inaccessible. Reconnect affected apps after grant changes.
 5. Choose **退出全部应用**, then reload the gallery to check further access is denied. In-flight writes, previous commits, cached content, unlocked workspaces and manual tokens may remain. Lock apps and clear local data separately on shared devices. To revoke GitHub access, review [authorized apps](https://github.com/settings/apps/authorizations) and [installations](https://github.com/settings/installations).
@@ -74,7 +74,7 @@ A response of `{"ok":true}` verifies service availability. Test GitHub separatel
 ## Trust, operations and troubleshooting
 
 - The authorization code flow uses PKCE S256 and single-use state with a five-minute flow cookie. User access tokens stay in server memory for up to eight hours. Refresh tokens are discarded. Sign in and grant repositories again after expiry, logout or restart. This single-instance deployment supports up to 512 sessions and lists up to 1,000 repositories per personal installation.
-- The account host uses a Secure, HttpOnly, SameSite=Lax, host-only cookie. The broker verifies origins, app channels, grant versions, owner IDs, repository identities and visibility. It accepts session checks on `POST /session` and selected GitHub operations on `POST /api`. OnePost and ImgBed have write access. Use dedicated repositories without privileged automation or sensitive code.
+- The account host uses a Secure, HttpOnly, SameSite=Lax, host-only cookie. The broker verifies origins, app channels, grant versions, owner IDs, repository identities and visibility. It accepts session checks on `POST /session` and selected GitHub operations on `POST /api`. OnePost and PicMoor have write access. Use dedicated repositories without privileged automation or sensitive code.
 - Use a trusted operator. The server sees credentials and proxied content including articles, images and encrypted archives. Local passphrases stay in the browser, but operators can change the frontend code. Keep cookies, query strings and bodies out of logs. Add ingress rate and resource limits before offering this to others.
 - To upgrade from source, run `git pull --ff-only`, `./fetch.sh` and the original start command. With bundles, transfer the protected secret to the new directory before restarting. Rotate by generating a new secret, updating the file, rerunning the script and deleting the old secret on GitHub after verification. Stop with `docker compose down`.
 - For 401 or login loops, check callback, client ID, secret, expiring tokens and system clock. For 403 check exact origins, cookies, installed repositories, accepted GitHub permissions and grants. For TLS issues check DNS, IPv6, ports, firewall and proxy logs. Redact logs before sharing.

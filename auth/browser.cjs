@@ -191,7 +191,7 @@ const fs = require('node:fs'),
     await images.click('#modal .primary')
     await images.waitForSelector('#modal', { state: 'hidden' })
     assert.match(await images.innerText('#workspace'), /river\/photos/)
-    console.log('PASS ImgBed')
+    console.log('PASS PicMoor')
     const life = await open('life')
     await life.click('.coralBtn')
     await life.click('#prefs')

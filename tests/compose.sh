@@ -27,6 +27,7 @@ request -f "$url/$id" -o "$tmp/photo"
 test -s "$tmp/photo"
 test "$(request -o /dev/null -w '%{http_code}' "$url/.imgbed/catalog.json")" = 404
 snapshot=$(./deploy/backup.sh)
+case "$snapshot" in backups/picmoor-*.tar.gz) ;; *) exit 1;; esac
 mkdir -p "$tmp/recovery/deploy" "$tmp/recovery/backups"
 cp deploy/restore.sh "$tmp/recovery/deploy/"
 cp "$snapshot" "$snapshot.sha256" "$tmp/recovery/backups/"
@@ -34,6 +35,12 @@ cp "$snapshot" "$snapshot.sha256" "$tmp/recovery/backups/"
 cmp runtime/config.yaml "$tmp/recovery/runtime/config.yaml"
 cmp "$tmp/photo" "$tmp/recovery/runtime/storage/$id"
 cmp runtime/storage/.imgbed/catalog.json "$tmp/recovery/runtime/storage/.imgbed/catalog.json"
+mkdir -p "$tmp/legacy/deploy" "$tmp/legacy/backups"
+cp deploy/restore.sh "$tmp/legacy/deploy/"
+cp "$snapshot" "$tmp/legacy/backups/imgbed-legacy.tar.gz"
+cp "$snapshot.sha256" "$tmp/legacy/backups/imgbed-legacy.tar.gz.sha256"
+"$tmp/legacy/deploy/restore.sh" backups/imgbed-legacy.tar.gz
+cmp "$tmp/photo" "$tmp/legacy/runtime/storage/$id"
 docker compose restart proxy
 request --retry 10 --retry-connrefused --retry-all-errors -f "$url/$id" -o "$tmp/reloaded"
 cmp "$tmp/photo" "$tmp/reloaded"

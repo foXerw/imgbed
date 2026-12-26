@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "client",
+  "productName": "PicMoor",
   "version": "0.1.0",
   "identifier": "com.foxerw.imgclient",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "client",
+        "title": "PicMoor",
         "width": 800,
         "height": 600
       }

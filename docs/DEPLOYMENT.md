@@ -7,8 +7,8 @@
 使用 Linux、Docker Engine、Compose v2（支持 `up --wait`）、Git 和 OpenSSL。使域名的 A 记录指向服务器。有 AAAA 记录时必须确保 IPv6 同样可达。放行公网 TCP 80 和 443，允许出站 DNS、HTTPS。不要暴露 8080 或 2019。已有反向代理占用端口时参见下文。
 
 ```sh
-git clone https://github.com/foXerw/imgbed.git
-cd imgbed
+git clone https://github.com/foXerw/picmoor.git
+cd picmoor
 ./deploy.sh img.example.org
 ```
 
@@ -29,8 +29,8 @@ openssl s_client -connect img.example.org:443 -servername img.example.org </dev/
 仅本机测试可将域名换成 localhost。Caddy 使用本地 CA，浏览器默认不信任。可只为测试请求指定根证书，无需关闭校验或全局安装根证书。
 
 ```sh
-docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt /tmp/imgbed-local.crt
-curl --cacert /tmp/imgbed-local.crt https://localhost/healthz
+docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt /tmp/picmoor-local.crt
+curl --cacert /tmp/picmoor-local.crt https://localhost/healthz
 ```
 
 证书失败先查 DNS、CAA、IPv6、NAT 转发、系统时间和代理日志。CDN 验证期间可切换到仅 DNS。避免反复删除卷触发 CA 限流。502 检查 app 日志、目录权限和内部 DNS。若 429，按 Retry-After 等待。507 时检查磁盘、回收站和引用容量。
@@ -57,12 +57,12 @@ docker compose up -d --force-recreate --wait app
 `./deploy/backup.sh` 短暂停止应用，打包 runtime 与 .env，重新启动并生成校验文件。归档含明文令牌，需要加密离机保存。证书卷单独保留。定时备份可按下例加入部署用户的 crontab，替换实际目录。定期检查可用空间、保留周期和恢复演练结果。
 
 ```cron
-15 3 * * * cd /srv/imgbed && ./deploy/backup.sh
+15 3 * * * cd /srv/picmoor && ./deploy/backup.sh
 ```
 
 在全新检出目录创建 backups，放入可信归档及同名 .sha256 文件。校验和仅检测损坏。恢复脚本拒绝覆盖已有数据，恢复后核对 .env 用户映射、权限、公开域名和端口，再启动。不要让两个进程同时写同一目录。
 
 ```sh
-./deploy/restore.sh backups/imgbed-20261201T031500Z.tar.gz
+./deploy/restore.sh backups/picmoor-20261201T031500Z.tar.gz
 ./deploy.sh img.example.org
 ```

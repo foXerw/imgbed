@@ -3,8 +3,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 umask 077
-file=${1:?Pass backups/imgbed-TIMESTAMP.tar.gz}
-case "$file" in backups/imgbed-*.tar.gz) ;; *) exit 1;; esac
+file=${1:?Pass backups/picmoor-TIMESTAMP.tar.gz}
+case "$file" in backups/picmoor-*.tar.gz|backups/imgbed-*.tar.gz) ;; *) exit 1;; esac
 if [ -e runtime ] || [ -e .env ] || [ -L runtime ] || [ -L .env ]; then
   echo 'Use an empty deployment directory' >&2
   exit 1

@@ -1,4 +1,4 @@
-# Image Hosting Client
+# PicMoor Desktop
 
 Tauri v2 desktop client (Rust backend + React/TypeScript frontend) for the image hosting service.
 

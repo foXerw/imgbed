@@ -1,3 +1,4 @@
+# Preserve the project name so existing PicMoor deployments reuse their Caddy volumes.
 name: imgbed-suite
 services:
   broker:

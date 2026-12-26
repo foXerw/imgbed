@@ -1,4 +1,4 @@
-name: ImgBed
+name: PicMoor
 on:
   push:
     branches: [main]
@@ -60,7 +60,7 @@ jobs:
       contents: write
       pages: write
     concurrency:
-      group: imgbed-gallery
+      group: picmoor-gallery
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -91,7 +91,7 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ImgBed from ${GITHUB_SHA:0:12}"
+          git commit -m "Publish PicMoor from ${GITHUB_SHA:0:12}"
           git push origin HEAD:refs/heads/gh-pages
           sleep 8
           builds="repos/$GITHUB_REPOSITORY/pages/builds"

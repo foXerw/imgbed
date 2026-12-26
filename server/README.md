@@ -1,4 +1,4 @@
-# 图床服务端
+# PicMoor 图床服务端
 
 [一键部署与自动 HTTPS](../docs/DEPLOYMENT.md) · [API](../docs/API.md) · [English deployment guide](../docs/DEPLOYMENT.en.md) · [English API](../docs/API.en.md)
 
@@ -47,7 +47,7 @@ convertWebp: false
 allowedTypes: ["jpeg", "png", "webp", "gif"]
 ```
 
-3. 重启服务。打开 [OnePost](https://foxerw.github.io/onepost/) → 图床 → 自建 imgbed，填写服务根地址和 **uploadToken**，检查连接并保存。若自部署编辑器，换成自己的来源，包含协议和非默认端口，不带路径或结尾斜杠。浏览器的来源覆盖整个域名，包括该域名下其他项目。请只信任自己控制或信任的来源。开发时可使用 localhost 来源，file:// 不受支持。
+3. 重启服务。打开 [OnePost](https://foxerw.github.io/onepost/) → 图床 → 自建 PicMoor，填写服务根地址和 **uploadToken**，检查连接并保存。若自部署编辑器，换成自己的来源，包含协议和非默认端口，不带路径或结尾斜杠。浏览器的来源覆盖整个域名，包括该域名下其他项目。请只信任自己控制或信任的来源。开发时可使用 localhost 来源，file:// 不受支持。
 
 | 接口 | 凭证 | 浏览器跨域 |
 | --- | --- | --- |

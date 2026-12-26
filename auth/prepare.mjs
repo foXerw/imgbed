@@ -37,7 +37,7 @@ export function prepare(domain, source, out, sites) {
     }
     let html = read(resolve(source, app, 'index.html'))
     if (app === 'images') {
-      if (!read(dir + '/app.js').includes('SuiteAuth')) throw Error('Upgrade ImgBed')
+      if (!read(dir + '/app.js').includes('SuiteAuth')) throw Error('Upgrade PicMoor')
       html = html.replace('https://api.github.com;', 'https://api.github.com ' + origin + ';')
     } else if (!html.includes('SuiteAuth')) throw Error('Upgrade ' + app)
     if (app === 'post')

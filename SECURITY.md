@@ -17,4 +17,4 @@
 
 ## 报告问题
 
-请在 [GitHub Security](https://github.com/foXerw/imgbed/security) 可用时使用私密漏洞报告。若未启用，请在公开 Issue 中仅请求私密联系方式。私下提供版本、受影响功能、脱敏复现步骤和影响。不要公开密钥、用户图片或未修复问题的细节。优先使用 main 最新修复版本。
+请在 [GitHub Security](https://github.com/foXerw/picmoor/security) 可用时使用私密漏洞报告。若未启用，请在公开 Issue 中仅请求私密联系方式。私下提供版本、受影响功能、脱敏复现步骤和影响。不要公开密钥、用户图片或未修复问题的细节。优先使用 main 最新修复版本。

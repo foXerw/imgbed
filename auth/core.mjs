@@ -31,6 +31,7 @@ async function read(req, max) {
   }
   return Buffer.concat(chunks).toString()
 }
+// 'imgbed' is PicMoor's stable grant key across client versions.
 const hosts = { archive: 'life', pages: 'life', onepost: 'post', imgbed: 'images' }
 const channels = Object.keys(hosts)
 const eligible = (channel, r) =>
@@ -130,7 +131,7 @@ export function handler({
   const origin = (name) => (sites ? sites[name] : 'https://' + name + '.' + domain)
   const self = origin('auth'),
     callback = self + '/callback'
-  const nav = `<nav><b>GitHub · 共享登录</b><a href="${origin('life')}/">LifeFolio</a><a href="${origin('post')}/">OnePost</a><a href="${origin('images')}/">ImgBed</a></nav>`
+  const nav = `<nav><b>GitHub · 共享登录</b><a href="${origin('life')}/">LifeFolio</a><a href="${origin('post')}/">OnePost</a><a href="${origin('images')}/">PicMoor</a></nav>`
   function prune() {
     for (const map of [sessions, pending])
       for (const [id, s] of map) if (s.expires <= now()) map.delete(id)
@@ -143,7 +144,7 @@ export function handler({
       headers: {
         Authorization: 'Bearer ' + token,
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'ImgBed-Suite',
+        'User-Agent': 'PicMoor-Suite',
         'X-GitHub-Api-Version': '2022-11-28',
         ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }),
       },
@@ -349,7 +350,7 @@ export function handler({
           method: 'POST',
           redirect: 'error',
           signal: AbortSignal.timeout(20000),
-          headers: { Accept: 'application/json', 'User-Agent': 'ImgBed-Suite' },
+          headers: { Accept: 'application/json', 'User-Agent': 'PicMoor-Suite' },
           body: new URLSearchParams({
             client_id: clientId,
             client_secret: secret,
@@ -389,7 +390,7 @@ export function handler({
       }
       if (path === '/' && method === 'GET' && !s)
         return html(
-          `<span class="eyebrow">LIFEFOLIO · ONEPOST · IMGBED</span><h1>一次登录，按需授权</h1><p>登录后为每个应用选择仓库。GitHub 凭证由此服务临时保管，最长 8 小时。${sites ? '会话加密保存在 Cloudflare。' : ''}已有加密档案仍需使用本机口令解锁。</p><form action="/login" method="post"><button>使用 GitHub 登录</button></form>`,
+          `<span class="eyebrow">LIFEFOLIO · ONEPOST · PICMOOR</span><h1>一次登录，按需授权</h1><p>登录后为每个应用选择仓库。GitHub 凭证由此服务临时保管，最长 8 小时。${sites ? '会话加密保存在 Cloudflare。' : ''}已有加密档案仍需使用本机口令解锁。</p><form action="/login" method="post"><button>使用 GitHub 登录</button></form>`,
         )
       requireOk(s, 401)
       if (method === 'POST' && (path === '/save' || path === '/logout')) {
@@ -427,7 +428,7 @@ export function handler({
         onepost: 'OnePost',
         archive: 'LifeFolio 私有档案',
         pages: 'LifeFolio 公开主页',
-        imgbed: 'ImgBed',
+        imgbed: 'PicMoor',
       }
       const rows = repos
         .map(

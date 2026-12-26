@@ -8,7 +8,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; img-src 'self' blob: data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"
     />
-    <title>ImgBed · 图床管理</title>
+    <title>PicMoor · 图床管理</title>
     <link rel="icon" href="./logo.svg" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.js"></script>
@@ -18,12 +18,12 @@
       <div class="gate-art">
         <img src="./samples/lake.jpg" alt="" />
         <div>
-          <span>IMGBED &nbsp; / &nbsp; SELF-HOSTED</span>
+          <span>PICMOOR &nbsp; / &nbsp; SELF-HOSTED</span>
           <h2>把每张图片，<br />放在自己的空间里。</h2>
         </div>
       </div>
       <form id="login">
-        <div class="brand"><img src="./logo.svg" alt="" />ImgBed</div>
+        <div class="brand"><img src="./logo.svg" alt="" />PicMoor</div>
         <h1>登录图床管理后台</h1>
         <p>使用这台服务器的管理令牌，查看图片和文章引用。</p>
         <label
@@ -43,7 +43,7 @@
       <div id="shade" hidden></div>
       <aside id="sidebar">
         <div class="brand">
-          <img src="./logo.svg" alt="" />ImgBed<button
+          <img src="./logo.svg" alt="" />PicMoor<button
             class="icon mobile"
             id="closeNav"
             data-i="x"
@@ -83,7 +83,7 @@
             ></button>
             <a
               class="icon"
-              href="https://github.com/foXerw/imgbed"
+              href="https://github.com/foXerw/picmoor"
               target="_blank"
               rel="noopener noreferrer"
               data-i="github"
@@ -148,6 +148,6 @@
     </dialog>
     <div id="toast" role="status" hidden></div>
     <div id="drag" hidden data-i="cloud-upload">松开以上传图片</div>
-    <noscript>请启用 JavaScript 使用 ImgBed。</noscript>
+    <noscript>请启用 JavaScript 使用 PicMoor。</noscript>
   </body>
 </html>

@@ -110,7 +110,11 @@ export default function App() {
 
   return (
     <main style={{ padding: 16, fontFamily: "system-ui" }}>
-      <h1>图床客户端</h1>
+      <h1 style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <img src="/logo.svg" width={36} height={36} alt="" />
+        PicMoor
+        <small style={{ fontSize: 15, fontWeight: 500 }}>图床客户端</small>
+      </h1>
       <section style={{ marginBottom: 16 }}>
         <input value={server} onChange={(e) => setServer(e.target.value)} placeholder="服务地址" />
         <input value={token} onChange={(e) => setToken(e.target.value)} placeholder="Token" />

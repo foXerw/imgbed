@@ -13,7 +13,7 @@ finish() {
 trap finish EXIT
 trap 'exit 1' HUP INT TERM
 docker compose ps --status running --services | grep -qx app
-file="backups/imgbed-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+file="backups/picmoor-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
 test ! -e "$file"
 restart=yes
 docker compose stop app >&2

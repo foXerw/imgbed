@@ -12,6 +12,9 @@ const open = async (browser, width) => {
   })
   await p.goto(url)
   await p.waitForSelector('.card')
+  assert.equal(await p.title(), 'PicMoor · 图床管理')
+  assert.equal(await p.locator('a[href="https://github.com/foXerw/picmoor"]').count(), 1)
+  assert.ok(await p.locator('.brand img').last().evaluate((img) => img.naturalWidth > 0))
   return p
 }
 async function demo(browser) {

@@ -3,11 +3,11 @@
 set -eu
 cd "$(dirname "$0")"
 if [ ! -f ../server/internal/api/web/admin/index.html ]; then
-  echo "Run fetch.sh from an ImgBed checkout. The standalone bundle already includes its clients." >&2
+  echo "Run fetch.sh from a PicMoor checkout. The standalone bundle already includes its clients." >&2
   exit 1
 fi
-life=3029ad50f7c34ffda7394f6f83c75ccd531f4803
-post=004d9e3e8f2e4164a2a5db4f8204b937e814b164
+life=94e3d7be8f8a04bd84ac0246ae267696e56b2f71
+post=350be2b3e9e9f3fa0d2804c98601a25fe500d3d4
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 git init -q "$stage/repo"
@@ -25,4 +25,4 @@ mkdir -p clients/images
 cp -R "$stage/life" "$stage/post" clients/
 cp -R ../server/internal/api/web/admin/. clients/images/
 cp ../LICENSE clients/images/LICENSE
-echo "Clients ready: LifeFolio $life / OnePost $post / local ImgBed"
+echo "Clients ready: LifeFolio $life / OnePost $post / local PicMoor"

@@ -974,7 +974,7 @@ function settings() {
   if (preview)
     box.append(
       note(
-        '示例图片和操作只在当前页面有效。连接自己的 GitHub 公开仓库，或在自己的服务器部署 ImgBed。',
+        '示例图片和操作只在当前页面有效。连接自己的 GitHub 公开仓库，或在自己的服务器部署 PicMoor。',
       ),
       btn('github', '连接 GitHub', connect, 'primary'),
     )
@@ -1017,7 +1017,7 @@ function settings() {
     ),
     block(
       'split',
-      link('部署与使用说明', 'https://github.com/foXerw/imgbed#readme', 'inline'),
+      link('部署与使用说明', 'https://github.com/foXerw/picmoor#readme', 'inline'),
       link(
         '打开 OnePost',
         window.SuiteAuth?.onepost || 'https://foxerw.github.io/onepost/',

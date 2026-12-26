@@ -1,22 +1,30 @@
-# ImgBed
+<img src="server/internal/api/web/admin/logo.svg" width="72" height="72" alt="" />
+
+# PicMoor
 
 **没有服务器或域名？** [用 Cloudflare Workers 和 Pages 免费额度部署共享登录](auth/cloudflare/README.md)。三个应用各有独立的 HTTPS 地址，支持同一浏览器一次登录。
 
 [English](README.en.md) · [认证原理](docs/AUTHENTICATION.md) · [安全说明](SECURITY.md) · [部署、HTTPS 与恢复](docs/DEPLOYMENT.md) · [API 文档](docs/API.md)
 
-[打开在线图库](https://foxerw.github.io/imgbed/) · [自托管部署](server/README.md) · [OnePost 编辑器](https://foxerw.github.io/onepost/) · [Windows 客户端](client/README.md)
+[打开在线图库](https://foxerw.github.io/picmoor/) · [自托管部署](server/README.md) · [OnePost 编辑器](https://foxerw.github.io/onepost/) · [Windows 客户端](client/README.md)
 
 用浏览器管理自己的博客图片。搜索文件名、标签或文章，按相册整理，批量复制外链，从图片查到引用它的文章。桌面和手机使用同一套界面。
 
-![ImgBed 的图库和相册](docs/gallery.png)
+![PicMoor 的图库和相册](docs/gallery.png)
 
-**可选的共享登录**　[GitHub App 部署教程](auth/README.md)介绍如何在自己的域名下登录一次，为 LifeFolio、OnePost 和 ImgBed 的 GitHub 图库分别分配仓库。原有静态令牌和 Go 服务的管理密钥继续可用。
+**可选的共享登录**　[GitHub App 部署教程](auth/README.md)介绍如何在自己的域名下登录一次，为 LifeFolio、OnePost 和 PicMoor 的 GitHub 图库分别分配仓库。原有静态令牌和 Go 服务的管理密钥继续可用。
+
+### 从旧版升级
+
+请更新[在线图库书签](https://foxerw.github.io/picmoor/)。继续使用原来的图片仓库、分支和目录，无需迁移图片或重建索引。原有的 `.imgbed/` 目录、OnePost 图床配置和共享登录授权保持兼容。
+
+已有源码副本可执行 `git remote set-url origin https://github.com/foXerw/picmoor.git`。已部署的 Docker 实例请保留原目录和 Compose 项目名，以便复用现有卷和证书。恢复脚本同时支持 `imgbed-*.tar.gz` 和 `picmoor-*.tar.gz` 备份。
 
 ## 选择存储方式
 
 | | GitHub 轻量模式 | 自托管模式 |
 | --- | --- | --- |
-| 入口 | [在线图库](https://foxerw.github.io/imgbed/) → 连接 GitHub | 自己服务器的 `/admin/` |
+| 入口 | [在线图库](https://foxerw.github.io/picmoor/) → 连接 GitHub | 自己服务器的 `/admin/` |
 | 存储 | 本人的独立公开图片仓库 | Go 服务端和本地磁盘 |
 | 凭证 | 限定图片仓库的细粒度令牌 | 管理 `token` 与独立 `uploadToken` |
 | 可见范围 | 图片、文件名、标签、相册、引用索引和提交历史公开 | 图片公开，管理数据仅凭管理令牌查看 |
@@ -61,7 +69,7 @@ go run ./cmd/imgserver -config config.yaml
 
 ## 在 OnePost 里追踪引用
 
-- 在 [OnePost](https://foxerw.github.io/onepost/) 的「图床」选择同一 GitHub 图床或自建 imgbed。自建服务升级后请重新「检查并保存」一次，网页编辑器只填上传令牌。
+- 在 [OnePost](https://foxerw.github.io/onepost/) 的「图床」选择同一 GitHub 图床或自建 PicMoor。自建服务升级后请重新「检查并保存」一次，网页编辑器只填上传令牌。
 - 发布含图文章后刷新图库。在「OnePost 引用」按文章查图，或点图片详情查看来源。公开目标可跳转到 GitHub 源文件，私有目标与博客园交付仅保留摘要编号、图片路径和时间。博客园的实际发布状态以回执为准。
 - 同一路径重新发布会替换该来源的引用，删除全部图片再发布或撤回托管文章会清除记录。发布失败的站点不会更新。已发布过的文章可按原路径重发补登记。草稿、手工外链、其他图床、CLI 和 ZIP 导出不会自动登记。
 - 已登记引用会阻止移入回收站和永久删除。迁移或手工删稿后，核对原文章已停用，再从引用页手动解除陈旧记录。解除只影响索引。**未发现引用仍需核对其他网站。**

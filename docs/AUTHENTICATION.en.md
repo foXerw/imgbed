@@ -8,7 +8,7 @@
 
 Create an expiring [fine-grained PAT](https://github.com/settings/personal-access-tokens/new) limited to Contents read/write on your own initialized, writable, public, non-fork image repository. The browser sends an Authorization Bearer header over HTTPS to api.github.com. It checks identity, ownership, visibility, push access, repository ID and default branch. Writes recheck the branch and never force push. Image URLs carry no token.
 
-ImgBed keeps the token in page memory until reload or logout. OnePost separately supports encrypted credential storage. URLs never transfer credentials between them. Trust the frontend publisher, origin and browser extensions before entering credentials. Images, names, tags, albums, references and Git history are public. Private article identifiers can correlate repeated publications.
+PicMoor keeps the token in page memory until reload or logout. OnePost separately supports encrypted credential storage. URLs never transfer credentials between them. Trust the frontend publisher, origin and browser extensions before entering credentials. Images, names, tags, albums, references and Git history are public. Private article identifiers can correlate repeated publications.
 
 ## Self-hosting
 

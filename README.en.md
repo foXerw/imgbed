@@ -1,14 +1,22 @@
-# ImgBed
+<img src="server/internal/api/web/admin/logo.svg" width="72" height="72" alt="" />
+
+# PicMoor
 
 **No server or domain?** [Deploy shared sign-in on Cloudflare Workers and Pages](auth/cloudflare/README.en.md) using free-tier hostnames and separate origins for the three clients.
 
-[简体中文](README.md) · [Try the gallery](https://foxerw.github.io/imgbed/) · [OnePost](https://foxerw.github.io/onepost/)
+[简体中文](README.md) · [Try the gallery](https://foxerw.github.io/picmoor/) · [OnePost](https://foxerw.github.io/onepost/)
 
 Manage public blog images on desktop or mobile. Search albums, tags and articles, copy Markdown links, review usage and recover files from trash. The demo lives in the current tab. The interface currently uses Simplified Chinese.
 
 ![Media library](docs/gallery.png)
 
 **Optional shared login**　[Deploy the GitHub App service](auth/README.en.md) to sign in once and grant repositories separately to LifeFolio, OnePost and the GitHub gallery. Static tokens and the Go server’s own keys remain available.
+
+### Upgrading an existing installation
+
+Update your [gallery bookmark](https://foxerw.github.io/picmoor/). Keep your image repository, branch and directory. PicMoor reads the existing `.imgbed/` indexes, OnePost settings and shared sign-in grants. No media migration is required.
+
+For existing clones, run `git remote set-url origin https://github.com/foXerw/picmoor.git`. Keep the original Docker deployment directory and Compose project name to reuse volumes and certificates. Restore accepts both `imgbed-*.tar.gz` and `picmoor-*.tar.gz` backups.
 
 ## Quick start
 

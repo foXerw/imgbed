@@ -17,4 +17,4 @@ Use a dedicated origin and HTTPS. Never serve the storage directory directly or 
 
 ## Reporting
 
-Use private reporting on [GitHub Security](https://github.com/foXerw/imgbed/security) when available. Otherwise open an issue requesting a private contact channel only. Share version, affected feature, sanitized steps and impact privately. Keep secrets, user images and details of unresolved issues private. Prefer the latest fixes on main.
+Use private reporting on [GitHub Security](https://github.com/foXerw/picmoor/security) when available. Otherwise open an issue requesting a private contact channel only. Share version, affected feature, sanitized steps and impact privately. Keep secrets, user images and details of unresolved issues private. Prefer the latest fixes on main.

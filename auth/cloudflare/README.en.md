@@ -16,8 +16,8 @@ Use one Worker for OAuth and the GitHub API proxy and three separate Pages proje
 In a standalone ZIP, enter the extracted `cloudflare` directory and skip cloning. It includes all clients. For source installs use a shell with Git.
 
 ```bash
-git clone https://github.com/foXerw/imgbed.git
-cd imgbed/auth/cloudflare
+git clone https://github.com/foXerw/picmoor.git
+cd picmoor/auth/cloudflare
 ```
 
 Install dependencies, allow Wrangler to sign in using your browser and copy the public config template.
@@ -58,7 +58,7 @@ Use the final production hostnames in the table. Pages may append a suffix to av
 
 ## Verify and operate
 
-- Check `/healthz` on the Worker for `{"ok":true}`. Then sign in through the account center, grant repositories and click **保存授权**. Keep private LifeFolio archives separate from publishing tools. Give both OnePost and ImgBed access to the same public image repository if desired. Enable Pages manually on the portfolio repository's default branch at the root.
+- Check `/healthz` on the Worker for `{"ok":true}`. Then sign in through the account center, grant repositories and click **保存授权**. Keep private LifeFolio archives separate from publishing tools. Give both OnePost and PicMoor access to the same public image repository if desired. Enable Pages manually on the portfolio repository's default branch at the root.
 - Open each application from the account center. In its GitHub panel choose **连接共享账号**, allow the popup, then choose **使用此账号**. Other apps reuse the login in the same browser profile. Each device signs in independently. Reconnect after reload if needed. Test an encrypted archive, an image upload, a sample post and rejection of unselected repos. Verify that **退出全部应用** blocks further requests. Previously sent requests, unlocked content and local tokens may remain. Review [GitHub authorizations](https://github.com/settings/apps/authorizations) and [installations](https://github.com/settings/installations) for full revocation.
 - The authorization code flow uses PKCE, single-use state and host-only HttpOnly cookies. A top-level popup uses `postMessage` to the exact allowed Pages origin. The browser holds a scoped capability in memory. API calls omit cookies. The Worker checks origin, channel, grant version, repository identity, owner and visibility.
 - GitHub user tokens and grants are stored in SQLite Durable Objects with AES-GCM encryption using a key derived from the Worker secret and deployment details. Sessions expire within eight hours. Refresh tokens are discarded. Sign in and grant repositories again after expiry or secret rotation. Logout removes live sessions. Alarms clean up expired data. Operators and runtime infrastructure can see proxied content. Use trusted hosts, keep credentials and request data out of logs, and disable the Worker before releasing any trusted Pages address.

@@ -4,7 +4,7 @@
 
 适合没有服务器和域名的个人用户。安装时需要电脑、Node.js 24、GitHub 账号和 Cloudflare 免费账号。部署完可以关掉电脑。日常使用只需浏览器。一个 Worker 提供登录和 GitHub API 代理，三个 Pages 项目分别托管静态前端，Cloudflare 管理 HTTPS。
 
-**先看使用范围。** 部署会生成三条新的在线地址。现有 GitHub Pages、LifeFolio 原站和下载的 HTML 保留原来的令牌模式。原站本地数据无法自动跨域迁移，切换前先导出备份或完成私有同步。ImgBed 接入的是 GitHub 轻量图库，Go 存储服务和第三方图床仍需各自的认证。博客园和订阅工作流也要保留已有配置。
+**先看使用范围。** 部署会生成三条新的在线地址。现有 GitHub Pages、LifeFolio 原站和下载的 HTML 保留原来的令牌模式。原站本地数据无法自动跨域迁移，切换前先导出备份或完成私有同步。PicMoor 接入的是 GitHub 轻量图库，Go 存储服务和第三方图床仍需各自的认证。博客园和订阅工作流也要保留已有配置。
 
 ## 1　先确定四个地址
 
@@ -15,7 +15,7 @@
 | GitHub 账号中心 | `https://river-notes-72-auth.river-lab.workers.dev` |
 | LifeFolio | `https://river-notes-72-life.pages.dev` |
 | OnePost | `https://river-notes-72-post.pages.dev` |
-| ImgBed | `https://river-notes-72-images.pages.dev` |
+| PicMoor | `https://river-notes-72-images.pages.dev` |
 
 Worker 地址由前缀和账号子域确定。Pages 重名时可能追加字符，脚本会读取实际生产域名。只用这四个项目的专用名字，重复部署会更新同名 Worker 和 Direct Upload 项目。多账号时先确认 Wrangler 选择的账号，必要时设置 `CLOUDFLARE_ACCOUNT_ID`。
 
@@ -42,8 +42,8 @@ Worker 地址由前缀和账号子域确定。Pages 重名时可能追加字符�
 使用独立 ZIP 时，解压后在其中的 `cloudflare` 目录打开终端。已包含三个前端，跳过克隆步骤。使用源码时在 macOS、Linux 或 Git Bash 执行以下命令，首次构建用 Git 抓取固定版本的前端。
 
 ```bash
-git clone https://github.com/foXerw/imgbed.git
-cd imgbed/auth/cloudflare
+git clone https://github.com/foXerw/picmoor.git
+cd picmoor/auth/cloudflare
 ```
 
 安装依赖，登录 Cloudflare，在弹出的浏览器中确认 Wrangler 授权。
@@ -90,7 +90,7 @@ npm run secret
 ## 4　验证一次登录
 
 1. 访问账号中心的 `/healthz`，预期返回 `{"ok":true}`。这只说明服务配置可读取。打开账号中心首页，点「使用 GitHub 登录」，检查应用名，再在 GitHub 授权。
-2. 在账号中心勾选各仓库的用途并点「保存授权」。私有档案库只给 LifeFolio。公开照片库可同时给 OnePost 和 ImgBed。给 OnePost 勾选私有同步库、目标博客和需要通知的订阅库。不要选存放敏感代码或特权工作流的仓库。
+2. 在账号中心勾选各仓库的用途并点「保存授权」。私有档案库只给 LifeFolio。公开照片库可同时给 OnePost 和 PicMoor。给 OnePost 勾选私有同步库、目标博客和需要通知的订阅库。不要选存放敏感代码或特权工作流的仓库。
 3. 从导航打开应用，在 GitHub 连接窗口点「连接共享账号」，允许短暂弹窗，再点「使用此账号」。同一浏览器的其他应用重复此操作，无需重新走 GitHub 授权。手机和电脑分别登录。刷新页面后可能需要再连接，私有内容仍需本机解密口令。
 4. 用测试库写入一篇档案、上传一张公开图片、发布测试稿，再确认未勾选的仓库无法访问。LifeFolio 公开主页需先在公开仓库 **Settings → Pages** 启用默认分支根目录发布。
 5. 账号中心点「退出全部应用」，旧页面再请求仓库应被拒。退出不会撤回已发出的请求，亦不会清除本地数据或手动令牌。公共设备上还要锁定本机工作区。需要彻底撤销时同时检查 [GitHub 授权](https://github.com/settings/apps/authorizations) 和 [安装范围](https://github.com/settings/installations)。
